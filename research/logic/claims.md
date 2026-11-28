@@ -4,7 +4,7 @@
 - **Statement**: On a scorable task, agents that see the best checked attempts so far (the attempt history plus run results) reach a higher hidden score than the same number of independent attempts.
 - **Status**: hypothesis
 - **Conditions**: Verifier setting; equal number of runs and model calls; at least two tasks.
-- **Falsification**: No gain over independent attempts or random sampling at equal budget on two tasks (as RW04 found for simple problems).
+- **Falsification**: No gain over independent attempts or random sampling at equal budget on two tasks (as Gideoni et al., 2025, found for simple problems).
 - **Open**: refute; Find published evidence that sharing a scored archive does not help a population of LLM agents at equal budget, or a reason it cannot here. Cite papers.
 
 ## C02: A crowd that sees the check overfits it
@@ -12,7 +12,7 @@
 - **Status**: hypothesis
 - **Conditions**: Verifier setting; a hidden check that agents never see, run on the same outputs.
 - **Falsification**: The gap stays within noise as attempts grow.
-- **Open**: refute; Find evidence that adaptive reuse of a visible evaluator does not inflate scores for LLM agents, or a method that provably prevents it (compare RW05, RW06). Cite papers.
+- **Open**: refute; Find evidence that adaptive reuse of a visible evaluator does not inflate scores for LLM agents, or a method that provably prevents it (compare Blum and Hardt's Ladder, 2015, and Dwork et al.'s reusable holdout, 2015). Cite papers.
 
 ## C03: Majority vote of agent reviewers is no better than one strong reviewer
 - **Statement**: Without a verifier, the majority vote of several agent reviewers agrees with members' decisions no more often than a single strong reviewer.
@@ -27,7 +27,7 @@
 - **Conditions**: Same reviewers and proposals as C03.
 - **Falsification**: Neither method beats majority vote by more than noise.
 - **Dependencies**: C03
-- **Open**: refute; Find evidence that label-free verifier weighting (RW11, RW12) or peer prediction (RW13, RW14) does not beat majority vote on judgements like these. Cite papers.
+- **Open**: refute; Find evidence that label-free verifier weighting (for example Weaver, 2025, or FUSE, 2026) or peer prediction (for example peer elicitation games, 2025) does not beat majority vote on judgements like these. Cite papers.
 
 ## C05: Reviewers from different providers make less correlated errors
 - **Statement**: Reviewers drawn from several model providers have lower pairwise error correlation than reviewers from one provider, and their vote agrees with members more often.
@@ -42,4 +42,4 @@
 - **Conditions**: Colluders are pilot agents with a shared instruction; the rest are honest.
 - **Falsification**: Both aggregations flip at the same colluder share.
 - **Dependencies**: C04
-- **Open**: refute; Find evidence that label-free reliability weighting is as easy to capture by colluders as majority vote, for example from decentralized validator networks (RW17). Cite papers.
+- **Open**: refute; Find evidence that label-free reliability weighting is as easy to capture by colluders as majority vote, for example from decentralized validator networks (for example Bittensor validators). Cite papers.
