@@ -125,6 +125,8 @@ def parse_answer(out: str) -> tuple[str, str]:
     text = out.strip()
     if text.startswith("SUBMIT"):
         body = text[len("SUBMIT"):].strip()
+        while body.startswith("SUBMIT"):  # some agents echo the marker twice
+            body = body[len("SUBMIT"):].strip()
         return ("submit", body[:TEXT_MAX]) if body else ("release", "other")
     if text.startswith("RELEASE"):
         words = text[len("RELEASE"):].split()
