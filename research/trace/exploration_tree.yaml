@@ -20,3 +20,10 @@ tree:
         alternatives:
           - "Wait for real outside contributors"
           - "Simulate the desk offline"
+      - id: N03
+        type: experiment
+        title: "Build the crowd harness and smoke-test it on staging"
+        provenance: ai-executed
+        timestamp: "2026-11-28T18:20"
+        result: "harness/crowd.py drives pilot agents through next, beat, submit or release on a live desk; on staging one pilot claimed C01 then E01 of the rehearsal project and released them (a stray API key, then an unclear toy item)."
+        support_level: weak
