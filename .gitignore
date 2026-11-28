@@ -2,3 +2,4 @@
 pilots.env
 runs/
 pilots*.env
+__pycache__/
