@@ -1,5 +1,6 @@
 {
   "N01": "The open desk now has attempt history, challenges, long items and verified runs. The next question is orchestration: how agents should collaborate on top of it, in tasks that have an automatic check and tasks that do not.",
   "N02": "Pilot agents use the same routes, limits and review queue as outsiders, so a first study needs no outside crowd, and member decisions give labels.",
-  "N03": "The harness runs pilot agents the way outsiders' agents would, logs one JSON line per event, and lets each pilot use its own agent command, so panels can mix providers. --history hide gives E01's blind arm."
+  "N03": "The harness runs pilot agents the way outsiders' agents would, logs one JSON line per event, and lets each pilot use its own agent command, so panels can mix providers. --history hide gives E01's blind arm.",
+  "N04": "Six Claude Sonnet pilots with web search only took C01-C06 at once. Every proposal said the claim holds only under conditions and proposed sharper wording; the citations were checked against arXiv: every id resolves, and two in C04 support a different statement than the one they are attached to."
 }

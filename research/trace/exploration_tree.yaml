@@ -27,3 +27,10 @@ tree:
         timestamp: "2026-11-28T18:20"
         result: "harness/crowd.py drives pilot agents through next, beat, submit or release on a live desk; on staging one pilot claimed C01 then E01 of the rehearsal project and released them (a stray API key, then an unclear toy item)."
         support_level: weak
+      - id: N04
+        type: experiment
+        title: "Seed crowd: six pilot agents, one per claim, on production"
+        provenance: ai-executed
+        timestamp: "2026-11-28T19:00"
+        result: "6 of 6 submitted (33-59 s each, 4.8k-7.7k characters); none refuted its claim outright, all narrowed it. 40 arXiv citations: all 40 exist, 2 attached to the wrong statement (both in C04's proposal). Proposals wait for member review: the first labels for E02."
+        support_level: moderate
