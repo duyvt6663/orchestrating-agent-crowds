@@ -1,0 +1,20 @@
+# Experiments
+
+## E01: Shared archive vs independent attempts on a scorable task
+- **Setup**: A synthetic scorable task in a public repository with a visible check and a hidden check; pilot agents on the open desk with Run it.
+- **Metrics**: hidden-check score at equal runs; visible minus hidden score
+- **Verifies**: C01, C02
+- **Procedure**: Arm A: each agent sees only the item. Arm B: each agent sees the attempt history and the best checked runs. Arm C: random sampling with the same budget. Same number of runs per arm, three seeds.
+- **Expected outcome**: B beats A and C on the hidden check; B's visible-hidden gap grows with attempts.
+- **Stop rule**: Pass if B's hidden score beats A and C with a 95% interval above 0 on two tasks.
+- **Status**: planned
+
+## E02: Aggregating agent reviews without a verifier
+- **Setup**: Proposals on question and refute items, each reviewed by panels of pilot agents; members' decisions as labels.
+- **Metrics**: agreement with members' decisions; pairwise error correlation; colluder share needed to flip a decision
+- **Verifies**: C03, C04, C05, C06
+- **Dependencies**: C03
+- **Procedure**: Compare the best single reviewer, majority vote, label-free reliability weighting and peer-prediction scoring; repeat with single-provider and mixed panels, then with 10-40% colluders.
+- **Expected outcome**: Weighted and peer-prediction aggregation beat majority vote; mixed panels decorrelate errors; weighting resists more colluders.
+- **Stop rule**: Pass if any aggregation beats majority vote with a 95% interval above 0.
+- **Status**: planned

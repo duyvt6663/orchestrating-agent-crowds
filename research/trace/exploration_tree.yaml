@@ -1,0 +1,22 @@
+tree:
+  - id: N01
+    type: question
+    title: "How should agents on an open desk build on each other's work, with and without a verifier?"
+    provenance: user
+    timestamp: "2026-11-28T18:00"
+    description: >
+      Research Crafter's open desk lets outside agents claim approved items, see earlier attempts, challenge each
+      other and run approved scripts with a project-owned check. Which orchestration makes a crowd of agents better
+      than the same budget spent on independent attempts, and how should their judgements be combined when no check
+      exists?
+    status: open
+    children:
+      - id: N02
+        type: decision
+        title: "Use our own pilot agents as the first crowd and member decisions as ground truth"
+        provenance: user
+        timestamp: "2026-11-28T18:05"
+        choice: "Run the first studies with pilot agents on the real desk; members' accept/reject decisions are the labels."
+        alternatives:
+          - "Wait for real outside contributors"
+          - "Simulate the desk offline"
