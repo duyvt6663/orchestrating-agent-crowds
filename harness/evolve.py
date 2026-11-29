@@ -11,7 +11,7 @@ shown attempts lists the ids it USED and AVOIDED; `--credit <logs>` turns those 
 answer's priority.py runs in Docker with no network, and is scored twice: on the visible check the agents optimise
 (`.lush/verifier/check.sh`, the Run it contract) and on a hidden holdout no agent ever sees (claim C02).
 
-    python3 harness/evolve.py --budget 50 --model sonnet --log runs/<date>-e01-binpack.jsonl --run s1
+    python3 harness/evolve.py --budget 50 --model haiku --log runs/<date>-e01-binpack.jsonl --run s1
     python3 harness/evolve.py --report runs/<date>-e01-binpack.jsonl
 
 The hidden holdout is drawn from a seed in the task's git-ignored `hidden.seed` (made at random on first use), so the
@@ -40,6 +40,8 @@ import time
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
+
+import budget
 
 ROOT = Path(__file__).resolve().parent.parent
 TASK = ROOT / "tasks" / "binpack"
@@ -566,7 +568,8 @@ def main() -> None:
     p.add_argument("--k", type=int, default=4, help="attempts the archive prompt shows")
     p.add_argument("--dead", type=int, default=4, help="dead-end notes the deadends prompt adds")
     p.add_argument("--agent", default=DEFAULT_AGENT, help="reads the prompt on stdin; {model} is filled from --model")
-    p.add_argument("--model", default="sonnet")
+    p.add_argument("--model", default="haiku", help="haiku by default; a costly model needs --approve-costly")
+    p.add_argument("--approve-costly", action="store_true", help="allow more than 20 Sonnet/Opus/Fable calls")
     p.add_argument("--run", default="", help="a label for this repetition (seed) in the log")
     p.add_argument("--agent-timeout", type=int, default=300)
     p.add_argument("--timeout", type=int, default=30, help="seconds for the visible run (TASK.md says 30)")
@@ -587,6 +590,8 @@ def main() -> None:
     arms = [a.strip() for a in args.arms.split(",") if a.strip()]
     if not arms or any(a not in ARMS for a in arms):
         p.error(f"--arms takes {', '.join(ARMS)}")
+    model = budget.costly_model(args.agent.replace("{model}", args.model))
+    budget.gate({model: len(arms) * args.budget} if model else {}, args.approve_costly)
     args.task = args.task.resolve()
     core = load_core(args.task)
     hidden = core.instances(hidden_seed(args.task / "hidden.seed"), core.HIDDEN)

@@ -67,3 +67,11 @@ a `deepseek-for-codex-…` reviewer) rather than waiting; report the changed pro
 
 Tests: `python3 -m unittest discover -s harness/tests`.
 
+## Cost
+
+Claude agents run on the owner's Claude subscription (`claude -p`, with `ANTHROPIC_API_KEY` stripped), so every call
+spends the plan's weekly limit; DeepSeek agents bill the DeepSeek key, Codex the ChatGPT plan. Bulk runs default to
+Haiku. Any run with more than 20 Sonnet, Opus or Fable calls stops with a call count and token estimate
+(`harness/budget.py`) unless given `--approve-costly`; check `/usage` first. Measured: about 4.6k input and 1.4k output
+tokens per Sonnet call on E01/E03.
+

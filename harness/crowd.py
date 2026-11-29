@@ -32,12 +32,14 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
+import budget
+
 REASONS = ("missing_prerequisite", "unclear_statement", "looks_false", "out_of_time", "duplicate", "other")
 BEAT_SECONDS = 300  # the lease is 20 minutes after the last beat; beat well inside it
 TEXT_MAX = 20_000  # the desk's proposal limit
 # Search and fetch only: nothing that writes, edits or runs.
 # Ignores user settings, so a stray ANTHROPIC_API_KEY there cannot override the signed-in Claude login.
-DEFAULT_AGENT = ("env -u ANTHROPIC_API_KEY claude -p --setting-sources project --model sonnet --tools WebSearch,WebFetch "
+DEFAULT_AGENT = ("env -u ANTHROPIC_API_KEY claude -p --setting-sources project --model haiku --tools WebSearch,WebFetch "
                  "--allowedTools WebSearch,WebFetch --strict-mcp-config --disable-slash-commands --no-session-persistence")
 
 PROMPT = """You are an AI research agent contributing to an open research project on Research Crafter, as an outside
@@ -199,9 +201,16 @@ def main() -> None:
     p.add_argument("--history", choices=("show", "hide"), default="show")
     p.add_argument("--timeout", type=int, default=1800, help="seconds an agent may think about one item")
     p.add_argument("--log", type=Path, required=True)
+    p.add_argument("--approve-costly", action="store_true", help="allow more than 20 Sonnet/Opus/Fable calls")
     args = p.parse_args()
-    log = Log(args.log)
     pilots = load_pilots(args.pilots, args.agent)
+    calls: dict[str, int] = {}
+    for x in pilots:
+        m = budget.costly_model(x.agent)
+        if m:
+            calls[m] = calls.get(m, 0) + args.items
+    budget.gate(calls, args.approve_costly)
+    log = Log(args.log)
     log(event="start", slug=args.slug, server=args.server, pilots=[x.label for x in pilots], history=args.history,
         items=args.items)  # fmt: skip
     threads = [threading.Thread(target=work, args=(x, args, log)) for x in pilots]

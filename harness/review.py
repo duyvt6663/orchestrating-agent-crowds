@@ -48,6 +48,8 @@ from collections import defaultdict
 from html.parser import HTMLParser
 from pathlib import Path
 
+import budget
+
 ARXIV_ID = re.compile(r"(?<![\d.])(\d{4}\.\d{4,5})(?:v\d+)?(?![\d])")
 # Exact tool lists (--tools), no MCP servers, no saved session: a reviewer reads and answers, nothing else.
 CLAUDE = "env -u ANTHROPIC_API_KEY claude -p --setting-sources project --model {m} --tools '' --strict-mcp-config " \
@@ -217,6 +219,7 @@ def plant(args: argparse.Namespace) -> None:
     real = [r for r in map(json.loads, (src / "set.jsonl").read_text().splitlines()) if r["label"] == "accept"]
     rows = list(real)
     lock = threading.Lock()
+    budget.gate({"opus": len(real) * len(KINDS)}, args.approve_costly)
 
     def one(job: tuple[dict, str]) -> dict | None:
         r, kind = job
@@ -433,6 +436,12 @@ def run(args: argparse.Namespace) -> None:
     jobs = [(lab, prov, cmd, r) for (lab, prov, cmd) in panel for r in rows
             if (lab, r["id"]) not in done and lab not in args.skip]
     print(f"{len(jobs)} reviews to run ({len(done)} already logged)", file=sys.stderr)
+    calls: dict[str, int] = {}
+    for _, _, cmd, _ in jobs:
+        m = budget.costly_model(cmd)
+        if m:
+            calls[m] = calls.get(m, 0) + 1
+    budget.gate(calls, args.approve_costly)
 
     def one(job: tuple) -> None:
         lab, prov, cmd, r = job
@@ -639,12 +648,14 @@ def main() -> None:
     pl.add_argument("--out", required=True)
     pl.add_argument("--tries", type=int, default=2)
     pl.add_argument("--jobs", type=int, default=6)
+    pl.add_argument("--approve-costly", action="store_true", help="allow more than 20 Opus planting calls")
     r = sub.add_parser("run")
     r.add_argument("--set", required=True)
     r.add_argument("--panel", default="default", choices=sorted(PANELS))
     r.add_argument("--jobs", type=int, default=6)
     r.add_argument("--timeout", type=int, default=600)
     r.add_argument("--only", nargs="*")
+    r.add_argument("--approve-costly", action="store_true", help="allow more than 20 Sonnet/Opus/Fable reviews")
     r.add_argument("--skip", nargs="*", default=[], help="reviewer labels to leave for later (resumable)")
     r.add_argument("--no-codex", action="store_true",
                    help="replace every Codex reviewer with a DeepSeek one (use whenever Codex is out of credit)")
