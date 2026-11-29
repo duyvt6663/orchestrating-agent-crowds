@@ -63,7 +63,9 @@ copies with swapped arXiv ids), `run` asks a panel of reviewers from several pro
 correlation and a colluder sweep. The set and reviews stay under `runs/` (git-ignored).
 
 Convention: Codex reviews spend the ChatGPT plan, so by default each Codex slot runs a DeepSeek reviewer
-(`deepseek-for-codex-…`); `--with-codex` keeps Codex. Report the provider mix with the results.
+(`deepseek-for-codex-…`); `--with-codex` keeps Codex, and `--openai gpt-6.2-astra` (Codex's model) fills the Codex
+slots through the OpenAI API key instead (`harness/oai.py`, no tools, labelled `openai-…`). Report the provider mix
+with the results.
 
 Tests: `python3 -m unittest discover -s harness/tests`.
 
@@ -71,8 +73,10 @@ Tests: `python3 -m unittest discover -s harness/tests`.
 
 Claude agents run on the owner's Claude subscription (`claude -p`, with `ANTHROPIC_API_KEY` stripped), so every call
 spends the plan's weekly limit; Codex spends the ChatGPT plan, which a few dozen calls drain. DeepSeek bills its own
-key per token and is cheap, so every harness defaults to DeepSeek (run read-only: its harness has a bash tool). A run
+key per token and is cheap, so every harness defaults to DeepSeek, with its tools switched off by a patch overlay.
+OpenAI models run through the API key (`harness/oai.py`; usage per call in `runs/openai-usage.jsonl`), never the plan;
+a run estimated above $10 on the key stops too. A run
 with more than 20 Sonnet, Opus or Fable calls, or more than 5 Codex calls, stops with a call count and estimate
 (`harness/budget.py`) unless given `--approve-costly`; check `/usage` first. Measured: about 4.6k input and 1.4k output
-tokens per Sonnet call on E01/E03.
+tokens per Sonnet call on E01/E03; about 2.9k input and 0.3k output tokens (~4¢) per gpt-6.2-astra review on E02.
 

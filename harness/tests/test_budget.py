@@ -21,6 +21,13 @@ class Gate(unittest.TestCase):
         for cheap in ("haiku", "env -u X claude -p --model haiku", "dsh --profile headless -", "deepseek"):
             self.assertIsNone(budget.costly_model(cheap), cheap)
 
+    def test_openai_api_runs_gate_by_dollars(self) -> None:
+        cmd = "python3 /x/harness/oai.py --model gpt-6.2-astra"
+        self.assertEqual(budget.costly_model(cmd), "gpt-6.2-astra")
+        budget.gate({"gpt-6.2-astra": 46}, approved=False)  # ~$8
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            budget.gate({"gpt-6.2-astra": 450}, approved=False)
+
     def test_small_or_cheap_runs_pass(self) -> None:
         budget.gate({"sonnet": 20}, approved=False)
         budget.gate({}, approved=False)

@@ -44,3 +44,9 @@
 - **Conditions**: Verifier setting; equal calls and tokens; the same best attempts shown in both arms. Credit for a dead end counts only if later attempts report using or avoiding it, never by the author's own claim.
 - **Falsification**: Adding dead ends does not lower calls or tokens to the best-fit-beating score, or the attempts that cite dead ends do no better than those that do not.
 - **Dependencies**: C01
+## C08: An index of notes with retrieval on request beats pasting attempts into every prompt
+- **Statement**: Agents that see a one-line index of every past attempt and open full notes on request use fewer tokens per attempt and repeat fewer failed ideas than agents shown the top attempts' code and recent dead ends, without a worse best result at equal tokens.
+- **Status**: hypothesis
+- **Conditions**: Verifier setting; the same attempts available to both arms; equal total tokens for the score comparison; a repeat is an attempt whose visible score equals an earlier non-improving attempt's.
+- **Falsification**: The retrieval arm spends as many tokens per attempt, or repeats failures as often, or reaches a worse hidden score at equal tokens in most repeats.
+- **Dependencies**: C07

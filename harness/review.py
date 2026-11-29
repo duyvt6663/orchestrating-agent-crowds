@@ -15,8 +15,9 @@ year, abstract start) is fetched once and shown to every reviewer, so all provid
 needs web tools.
 
 Codex reviews spend the ChatGPT plan, so by default `run` puts a DeepSeek reviewer in each Codex slot (labelled
-`deepseek-for-codex-a`…) and the panel keeps its size; `--with-codex` keeps Codex (gated above 5 calls). Say which
-when reporting, since it changes the provider mix.
+`deepseek-for-codex-a`…) and the panel keeps its size; `--with-codex` keeps Codex (gated above 5 calls), and
+`--openai MODEL` puts that model in the Codex slots through the OpenAI API (`oai.py`, billed to OPENAI_API_KEY, not the
+plan; labelled `openai-a`…, gated above ~$10). Say which when reporting, since it changes the provider mix.
 
 `run` asks each reviewer of the panel about each proposal; reviewers never see a label. Each answer is JSON: a
 decision, a confidence, a prediction of how many other reviewers accept (for the surprisingly-popular rule) and a
@@ -434,7 +435,10 @@ def run(args: argparse.Namespace) -> None:
                 if x.get("review")}  # fmt: skip
     lock = threading.Lock()
     panel = PANELS[args.panel]
-    if not args.with_codex:  # Codex out of credit: each Codex slot becomes its own DeepSeek reviewer, labelled as a stand-in
+    if args.openai:  # Codex slots run the same family through the API key, without tools
+        panel = [(f"openai-{lab.split('-')[-1]}", "openai", f"python3 {HERE / 'oai.py'} --model {args.openai}")
+                 if prov == "openai" else (lab, prov, cmd) for lab, prov, cmd in panel]  # fmt: skip
+    elif not args.with_codex:  # Codex out of credit: each Codex slot becomes its own DeepSeek reviewer, labelled as a stand-in
         panel = [(f"deepseek-for-{lab}", "deepseek", DEEPSEEK_WEB if args.web else DEEPSEEK) if prov == "openai"
                  else (lab, prov, cmd)
                  for lab, prov, cmd in panel]  # fmt: skip
@@ -664,6 +668,8 @@ def main() -> None:
     r.add_argument("--skip", nargs="*", default=[], help="reviewer labels to leave for later (resumable)")
     r.add_argument("--with-codex", action="store_true",
                    help="keep the Codex reviewers (they spend the ChatGPT plan; by default each Codex slot runs DeepSeek)")
+    r.add_argument("--openai", metavar="MODEL",
+                   help="run the Codex slots on this OpenAI model via the API key (oai.py), e.g. gpt-6.2-astra")
     r.add_argument("--fulltext", action="store_true",
                    help="show each paper's passages that match the citing sentences (run `texts` first)")
     r.add_argument("--must-read", action="store_true", help="with --web: require fetching every cited paper first")

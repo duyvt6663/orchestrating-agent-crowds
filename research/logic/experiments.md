@@ -28,3 +28,12 @@
 - **Expected outcome**: The dead-ends arm beats the archive arm at equal tokens, and dead ends earn a real share of credit there.
 - **Stop rule**: Pass if the dead-ends arm wins at least 4 of 5 repeats against the archive arm at equal tokens.
 - **Status**: run
+## E04: Notes with an index and retrieval, against pasted dead ends
+- **Setup**: tasks/binpack-weibull; gpt-6.2-sol through the OpenAI API key (harness/oai.py, no tools); holdout and shifted family scored separately.
+- **Metrics**: tokens per attempt; repeats of failed visible scores; hidden score at equal tokens; which notes agents open
+- **Verifies**: C08
+- **Dependencies**: C07
+- **Procedure**: Two arms, five repeats, 30 attempts each: deadends (E03's prompt: top 4 attempts with code, 4 recent dead-end notes) and retrieve (index of every attempt; turn 1 PLAN and READ up to 4 notes; turn 2 those notes plus the 3 attempts most similar to the plan, then the code). Both turns count toward tokens.
+- **Expected outcome**: The retrieve arm uses fewer tokens per attempt and repeats fewer failures, with an equal or better hidden score at equal tokens.
+- **Stop rule**: Pass if, in at least 4 of 5 repeats, the retrieve arm has fewer tokens per attempt and fewer repeats, and its hidden score at equal tokens is no worse.
+- **Status**: running

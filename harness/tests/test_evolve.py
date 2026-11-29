@@ -255,6 +255,29 @@ class DeadEnds(unittest.TestCase):
         self.assertIn("IDEA: <one sentence", blind)
         self.assertNotIn("USED", blind)
 
+    def test_retrieve_index_has_no_code_until_asked(self):
+        head, tail = evolve.retrieve_prompts("TASK", BEST_FIT, self.ARCHIVE)
+        first = head + evolve.PLAN_ASK.format(reads=4)
+        for secret in ("SECRET_CRASH_CODE", "SECRET_WORSE_CODE", "SECRET_OLD_CODE"):
+            self.assertNotIn(secret, first)
+        self.assertIn("#2 (failed: crashed (ZeroDivisionError)) IDEA: crash idea", first)
+        self.assertIn("PLAN: <one sentence", first)
+        self.assertNotIn("Write a priority.py", first)
+        self.assertIn("than the best attempt so far (79.00)", tail)
+        self.assertIn("USED: #a, #b", tail)
+
+    def test_parse_plan_keeps_known_ids_up_to_the_limit(self):
+        plan, read = evolve.parse_plan("**PLAN:** try harmonic fits\nREAD: #5, #99, 1, #5, #3", {0, 1, 3, 5}, 2)
+        self.assertEqual(plan, "try harmonic fits")
+        self.assertEqual(read, [5, 1])
+        self.assertEqual(evolve.parse_plan("no lines", {1}, 4), ("", []))
+
+    def test_similar_ranks_by_shared_rare_words(self):
+        archive = [{"index": i, "idea": idea} for i, idea in enumerate(
+            ["best fit on the room", "penalize tiny leftover gaps", "worst fit on the room", "tiny gaps again"])]
+        got = [a["index"] for a in evolve.similar(archive, "penalize tiny gaps", 2, skip={3})]
+        self.assertEqual(got, [1])  # #3 skipped (already read); fit/room ideas share no word with the plan
+
 
 class Credit(unittest.TestCase):
     def test_hand_built_log(self):

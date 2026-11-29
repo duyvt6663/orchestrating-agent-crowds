@@ -211,3 +211,44 @@ tree:
           verified (asked to run ls, it answers NO_TOOLS). Tool-free, deepseek-flash still reasons at length on E01:
           one call took 8 minutes and 78k output tokens, then returned a valid program.
 
+      - id: N18
+        type: experiment
+        title: "E02 round 2 again, tool-free: DeepSeek without tools, gpt-6.2-astra through the API in the Codex seats"
+        provenance: ai-executed
+        timestamp: "2026-11-29T21:00"
+        result: >
+          Same 23 proposals and 17 planted citation errors among 53 checked citations; Sonnet and Haiku reviews reused
+          from round 2 (they had no tools then either). Caught / false alarms: gpt-6.2-astra 17/4 and 17/3 (Codex in
+          round 2: 17/4 and 15/5); DeepSeek without tools 11/2 and 10/3 (with tools in round 2: 10/5 and 9/4); Haiku
+          6/3 and 4/3; Sonnet 3/0 and 3/0. Majority vote 7/1; Dawid-Skene 10/3 (13/5 before). Citation error
+          correlation within a provider 0.73, across providers 0.32 (0.71 and 0.31 before). So DeepSeek's round-2 showing
+          did not come from its tools, the N17 caveat does not change round 2, and the API model matches Codex. 47
+          gpt-6.2-astra calls cost $1.49 on the API key (about 2.9k input and 0.2k output tokens a review).
+        support_level: moderate
+      - id: N19
+        type: decision
+        title: "Keep attempts as notes: an index in the prompt, full notes on request (C08, E04)"
+        provenance: user
+        timestamp: "2026-11-29T21:10"
+        choice: >
+          Treat attempts, failed or not, as notes on disk; prompt with a one-line index of all of them; the agent first
+          states a PLAN and asks to READ up to 4 full notes, then gets those notes plus the 3 attempts most similar to
+          its plan. Test it against the dead-ends prompt on gpt-6.2-sol through the API key. Prompted by E03's
+          repeat count: dead ends cut repeats of failed scores from 37% to 23% of attempts but the arm still spent the
+          most tokens.
+        alternatives:
+          - "Keep pasting the top attempts' code and the recent dead ends into every prompt (E03)"
+          - "A built-in file tool for agents (needs tools on; this is a text protocol any model can follow)"
+      - id: N20
+        type: observation
+        title: "gpt-6.2-sol writes programs tuned to the Weibull distribution that crash on the shifted family"
+        provenance: ai-executed
+        timestamp: "2026-11-29T21:30"
+        description: >
+          In the E04 smoke run (2 attempts per arm), all four gpt-6.2-sol programs hard-code the Weibull shape, the
+          capacity 100 and the 5,000-item length, and reach 4.4 to 10.0 excess bins on the visible check against 81.4
+          for best fit; E03's best Sonnet attempt per repeat reached 9.2 to 55.4, so these are good first attempts, not
+          out of reach. On the shifted family they crash (IndexError), and
+          the harness scored the holdout and the shift in one run, so the crash erased the holdout score. The harness
+          now runs them separately (holdout 5.45 to 10.95 for these four; shift none). E01/E03 rows before this change
+          lost their holdout score whenever the shifted run failed.

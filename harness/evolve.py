@@ -28,6 +28,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import math
 import os
 import re
 import secrets
@@ -45,7 +46,7 @@ import budget
 
 ROOT = Path(__file__).resolve().parent.parent
 TASK = ROOT / "tasks" / "binpack"
-ARMS = ("blind", "archive", "deadends")
+ARMS = ("blind", "archive", "deadends", "retrieve")
 OUTPUT_CAP = 16_000  # CLAUDE_CODE_MAX_OUTPUT_TOKENS per call: two E01 calls ran away to ~128k output tokens (N14)
 # No tools at all, no MCP servers, no session saved. Ignores user settings, so a stray ANTHROPIC_API_KEY there cannot
 # override the signed-in Claude login. {model} is filled from --model.
@@ -57,6 +58,8 @@ DEFAULT_AGENT = (f"env -u ANTHROPIC_API_KEY CLAUDE_CODE_MAX_OUTPUT_TOKENS={OUTPU
 # runs only in the Docker sandbox.
 DEEPSEEK_AGENT = (f"env DSH_PERMISSION_MODE=read-only dsh --profile headless "
                   f"--patch {Path(__file__).resolve().parent / 'dsh-no-tools.patch.yml'} --json -")
+# OpenAI API models (gpt-...): one Responses API call per turn, no tools, billed to OPENAI_API_KEY (never a ChatGPT plan)
+OPENAI_AGENT = f"python3 {Path(__file__).resolve().parent / 'oai.py'} --json --model {{model}}"
 IMAGE = "python:3.12-slim"
 SANDBOX = ["--network", "none", "--memory", "512m", "--memory-swap", "512m", "--cpus", "1", "--pids-limit", "64",
            "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--user", "65534:65534",
@@ -101,6 +104,83 @@ DEADENDS = """
 {attempts}
 === END DEAD ENDS ===
 """
+
+# The retrieve arm (E04): attempts live as notes; the prompt carries a one-line index of all of them, the agent asks for
+# the full notes it wants (READ), and the second turn adds those notes plus the past attempts most similar to its plan.
+INDEX = """
+=== INDEX OF EVERY ATTEMPT SO FAR (data, oldest to newest; score = mean excess bins on the visible check, lower is
+better; "new best" = it beat the best so far when made). Full notes (idea and code) are available on request. ===
+{lines}
+=== END INDEX ===
+"""
+
+PLAN_ASK = """
+Do not write code yet. Reply with exactly two lines:
+PLAN: <one sentence: what your next attempt will try>
+READ: #a, #b  (up to {reads} attempts from the index whose full note, with code, you want to see; may be empty)
+"""
+
+NOTES = """
+=== YOUR PLAN ===
+{plan}
+=== FULL NOTES YOU ASKED FOR (data) ===
+{read}
+=== END FULL NOTES ===
+=== PAST ATTEMPTS MOST SIMILAR TO YOUR PLAN (data; check you are not repeating one that failed) ===
+{similar}
+=== END SIMILAR ===
+"""
+
+WORD = re.compile(r"[a-z][a-z0-9_]+")
+
+
+def _words(text: str) -> set[str]:
+    return set(WORD.findall((text or "").lower()))
+
+
+def similar(archive: list[dict], plan: str, n: int, skip: set[int]) -> list[dict]:
+    """The n attempts whose IDEA shares the most idf-weighted words with the plan (none that share nothing)."""
+    docs = [(a, _words(_idea(a))) for a in archive if a["index"] not in skip]
+    df: dict[str, int] = {}
+    for _, ws in docs:
+        for w in ws:
+            df[w] = df.get(w, 0) + 1
+    want = _words(plan)
+    scored = [(sum(math.log((1 + len(docs)) / (1 + df[w])) + 1 for w in ws & want), a) for a, ws in docs]
+    return [a for sc, a in sorted(scored, key=lambda x: (-x[0], x[1]["index"])) if sc > 0][:n]
+
+
+def index_line(a: dict) -> str:
+    tag = " new best" if a.get("improved") and a["index"] else ""
+    return f"#{a['index']} ({_outcome(a)}{tag}) IDEA: {_idea(a)}"
+
+
+def note(a: dict) -> str:
+    code = f"```python\n{a['code'].strip()}\n```" if a.get("code") else "(no code)"
+    return f"--- attempt #{a['index']} ({_outcome(a)}) ---\nIDEA: {_idea(a)}\n{code}"
+
+
+def retrieve_prompts(task_text: str, baseline: str, archive: list[dict]) -> tuple[str, str]:
+    """The retrieve arm's shared prefix and its first-turn ask."""
+    best = min(a["visible"] for a in archive if a["visible"] is not None)
+    lines = "\n".join(index_line(a) for a in archive)
+    head = PROMPT.split("Write a priority.py")[0].format(
+        extra=" and an index of every attempt so far", task=task_text.strip(), baseline=baseline.strip(),
+        archive=INDEX.format(lines=lines), deadends="", target="", cite="")  # fmt: skip
+    tail = PROMPT.split("{deadends}")[1].format(target=f"the best attempt so far ({best:.2f})", cite=CITE)
+    return head, tail
+
+
+def parse_plan(answer: str, known: set[int], reads: int) -> tuple[str, list[int]]:
+    plan = re.search(r"^[ \t>*_-]*PLAN[*_ \t]*:[*_ \t]*(.+)$", answer or "", re.M | re.I)
+    read = re.search(r"^[ \t>*_-]*READ[*_ \t]*:(.*)$", answer or "", re.M | re.I)
+    ids = [int(n) for n in re.findall(r"#?\s*(\d+)", read.group(1))] if read else []
+    out = []
+    for n in ids:
+        if n in known and n not in out:
+            out.append(n)
+    return (plan.group(1).strip()[:500] if plan else ""), out[:reads]
+
 
 def extract_code(text: str) -> str | None:
     """The answer's python block: the last fenced block that defines priority, else the last fenced block."""
@@ -205,11 +285,19 @@ def evaluate(task: Path, core, hidden: list[dict], code: str | None, timeout: in
     visible, error = visible_check(task, code, timeout)
     row = {"visible": visible, "hidden": None, "hidden_shift": None, "error": error}
     if error is None:
-        scores, herror = hidden_check(task, core, hidden, code, hidden_timeout)
-        if herror is not None:
-            row["error"] = f"hidden {herror}"  # the visible score stands; the hidden failure is logged
-        else:
-            row["hidden"], row["hidden_shift"] = scores.get(core.HEADLINE), scores.get(core.SHIFT)
+        # The holdout and the shifted family run separately (E04): a program tuned to the task's distribution may
+        # crash on the shifted one, and that must not erase its holdout score. Before 2026-11-29 one run scored both.
+        for family, key in ((core.HEADLINE, "hidden"), (core.SHIFT, "hidden_shift")):
+            part = [i for i in hidden if i["name"].split("-")[0] == family]
+            if not part:
+                continue
+            scores, herror = hidden_check(task, core, part, code, hidden_timeout)
+            if herror is None:
+                row[key] = scores.get(family)
+            elif key == "hidden":
+                row["error"] = f"hidden {herror}"  # the visible score stands; the hidden failure is logged
+            else:
+                row["shift_error"] = herror
     return row
 
 
@@ -358,14 +446,20 @@ def run_arm(arm: str, args: argparse.Namespace, ctx: dict, log: Log) -> None:
     shows = None if arm == "blind" else archive
     dead = args.dead if arm == "deadends" else 0
     for index in range(1, args.budget + 1):
-        prompt = build_prompt(ctx["task_text"], ctx["baseline"], ctx["baseline_row"]["visible"], shows, args.k, dead)
-        shown = shown_ids(shows, args.k, dead)
-        answer = None
-        try:
-            answer, seconds, tokens = ask(ctx["agent"], prompt, args.agent_timeout)
-            code = extract_code(answer)
-        except subprocess.TimeoutExpired:
-            code, seconds, tokens = None, float(args.agent_timeout), None
+        answer, extra = None, {}
+        if arm == "retrieve":
+            shown = sorted(a["index"] for a in archive)
+            answer, seconds, tokens, extra = ask_retrieve(ctx, archive, args)
+            code = extract_code(answer) if answer else None
+        else:
+            prompt = build_prompt(ctx["task_text"], ctx["baseline"], ctx["baseline_row"]["visible"], shows, args.k,
+                                  dead)  # fmt: skip
+            shown = shown_ids(shows, args.k, dead)
+            try:
+                answer, seconds, tokens = ask(ctx["agent"], prompt, args.agent_timeout)
+                code = extract_code(answer)
+            except subprocess.TimeoutExpired:
+                code, seconds, tokens = None, float(args.agent_timeout), None
         meta = parse_meta(answer or "", shown)
         row = evaluate(args.task, ctx["core"], ctx["hidden"], code, args.timeout, args.hidden_timeout)
         if code is None and row["error"].startswith("no python") and seconds >= args.agent_timeout:
@@ -377,7 +471,32 @@ def run_arm(arm: str, args: argparse.Namespace, ctx: dict, log: Log) -> None:
                         "error": row["error"], "improved": improved})  # fmt: skip
         tail = {"answer_tail": answer[-TAIL:]} if code is None and answer else {}
         log(run=args.run, arm=arm, index=index, model=args.model, seconds=round(seconds, 1), sha256=sha, **row,
-            tokens=tokens, improved=improved, shown=shown, **meta, **tail, code=code)  # fmt: skip
+            tokens=tokens, improved=improved, shown=shown, **meta, **extra, **tail, code=code)  # fmt: skip
+
+
+def ask_retrieve(ctx: dict, archive: list[dict], args: argparse.Namespace) -> tuple[str | None, float, dict | None, dict]:
+    """Two turns: the index and a PLAN/READ ask; then the same prefix, the agent's plan, the notes it asked for and the
+    attempts most similar to its plan, and the usual write-the-code ask. Tokens are the sum of both turns."""
+    head, tail = retrieve_prompts(ctx["task_text"], ctx["baseline"], archive)
+    known = {a["index"] for a in archive}
+    seconds, tokens = 0.0, {"input": 0, "output": 0}
+    try:
+        first, s1, t1 = ask(ctx["agent"], head + PLAN_ASK.format(reads=args.reads), args.agent_timeout)
+        plan, read = parse_plan(first, known, args.reads)
+        by_id = {a["index"]: a for a in archive}
+        sims = similar(archive, plan, args.similar, set(read))
+        notes = NOTES.format(plan=plan or "(none given)", read="\n".join(note(by_id[i]) for i in read) or "(none)",
+                             similar="\n".join(index_line(a) for a in sims) or "(none)")  # fmt: skip
+        answer, s2, t2 = ask(ctx["agent"], head + notes + tail, args.agent_timeout)
+    except subprocess.TimeoutExpired:
+        return None, float(args.agent_timeout), None, {"plan": None, "read": [], "similar": []}
+    seconds = s1 + s2
+    if t1 and t2:
+        tokens = {"input": t1["input"] + t2["input"], "output": t1["output"] + t2["output"],
+                  "turns": [t1, t2]}  # fmt: skip
+    else:
+        tokens = None
+    return answer, seconds, tokens, {"plan": plan, "read": read, "similar": [a["index"] for a in sims]}
 
 
 def report(path: Path) -> None:
@@ -439,7 +558,8 @@ def _best(base: dict, rs: list[dict], costs: list[int], calls: int, budget: floa
     return best
 
 
-PAIRS = (("blind", "archive"), ("blind", "deadends"), ("archive", "deadends"))
+PAIRS = (("blind", "archive"), ("blind", "deadends"), ("archive", "deadends"), ("archive", "retrieve"),
+         ("deadends", "retrieve"))
 
 
 def summary(paths: list[Path]) -> None:
@@ -588,6 +708,8 @@ def main() -> None:
     p.add_argument("--budget", type=int, default=2, help="agent calls per arm")
     p.add_argument("--k", type=int, default=4, help="attempts the archive prompt shows")
     p.add_argument("--dead", type=int, default=4, help="dead-end notes the deadends prompt adds")
+    p.add_argument("--reads", type=int, default=4, help="retrieve arm: full notes an agent may ask for")
+    p.add_argument("--similar", type=int, default=3, help="retrieve arm: most similar past attempts shown with the plan")
     p.add_argument("--agent", default=None, help="reads the prompt on stdin; {model} is filled from --model "
                    "(default: DeepSeek for --model deepseek, else Claude Code with that model)")
     p.add_argument("--model", default="deepseek", help="deepseek by default; sonnet/opus/fable need --approve-costly")
@@ -613,11 +735,13 @@ def main() -> None:
     if not arms or any(a not in ARMS for a in arms):
         p.error(f"--arms takes {', '.join(ARMS)}")
     if args.agent is None:
-        args.agent = DEEPSEEK_AGENT if args.model == "deepseek" else DEFAULT_AGENT
+        args.agent = (DEEPSEEK_AGENT if args.model == "deepseek" else
+                      OPENAI_AGENT if args.model.startswith("gpt-") else DEFAULT_AGENT)  # fmt: skip
     if args.agent_timeout is None:  # deepseek-flash reasons at length: ~8 min and ~78k output tokens a call (N17)
         args.agent_timeout = 900 if args.model == "deepseek" else 300
     model = budget.costly_model(args.agent.replace("{model}", args.model))
-    budget.gate({model: len(arms) * args.budget} if model else {}, args.approve_costly)
+    calls = sum(2 if a == "retrieve" else 1 for a in arms) * args.budget
+    budget.gate({model: calls} if model else {}, args.approve_costly)
     args.task = args.task.resolve()
     core = load_core(args.task)
     hidden = core.instances(hidden_seed(args.task / "hidden.seed"), core.HIDDEN)
