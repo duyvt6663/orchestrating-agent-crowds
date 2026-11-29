@@ -1,0 +1,157 @@
+{
+ "d01": {
+  "links": [
+   {
+    "key": "codex_plan_has_credit",
+    "needs": false,
+    "why": "DeepSeek was chosen because the ChatGPT plan had no Codex credit left."
+   }
+  ],
+  "unlinked": []
+ },
+ "d02": {
+  "links": [],
+  "unlinked": [
+   "Members’ accept/reject decisions are the operative signal on the desk."
+  ]
+ },
+ "d03": {
+  "links": [],
+  "unlinked": [
+   "On reading, each of the six proposals soundly narrowed its corresponding claim."
+  ]
+ },
+ "d04": {
+  "links": [
+   {
+    "key": "hand_labels_correct",
+    "needs": true,
+    "why": "The manual citation checks justify using the labels as E02’s answer key only if the labels are correct."
+   }
+  ],
+  "unlinked": []
+ },
+ "d05": {
+  "links": [
+   {
+    "key": "codex_plan_has_credit",
+    "needs": false,
+    "why": "The pause is needed only while the plan cannot run Codex reviews."
+   }
+  ],
+  "unlinked": [
+   "Keeping Codex in the E02 panel is worth delaying its reviews.",
+   "The usage limit is expected to reset so Codex reviews can resume."
+  ]
+ },
+ "d06": {
+  "links": [
+   {
+    "key": "claude_plan_headroom_ok",
+    "needs": true,
+    "why": "The apparent lack of per-call charges only makes bulk runs viable if the owner is comfortable with the subscription usage."
+   }
+  ],
+  "unlinked": [
+   "Sonnet was judged strong enough for the E01 and E03 agent tasks.",
+   "Calls through `claude -p` appeared to incur no marginal charges because they used the owner's subscription."
+  ]
+ },
+ "d07": {
+  "links": [],
+  "unlinked": [
+   "Scoring both hidden sets in one sandbox run is simpler than using separate runs.",
+   "A program that crashes on either hidden set should fail."
+  ]
+ },
+ "d08": {
+  "links": [
+   {
+    "key": "reviewers_read_when_told",
+    "needs": true,
+    "why": "The decision assumes that reviewers given web tools and told to read each cited paper will actually do so."
+   }
+  ],
+  "unlinked": []
+ },
+ "d09": {
+  "links": [
+   {
+    "key": "models_do_not_recall_published_solutions",
+    "needs": false,
+    "why": "An agent recalled FunSearch’s published heuristic in the Weibull run, contaminating the result."
+   }
+  ],
+  "unlinked": [
+   "Naming FunSearch may cue recall of its published heuristic."
+  ]
+ },
+ "d10": {
+  "links": [],
+  "unlinked": [
+   "Seeing earlier dead ends was expected to help agents reach their best result with fewer tokens."
+  ]
+ },
+ "d11": {
+  "links": [
+   {
+    "key": "deepseek_fast_enough",
+    "needs": true,
+    "why": "The default assumes a DeepSeek call finishes in a couple of minutes."
+   },
+   {
+    "key": "claude_plan_headroom_ok",
+    "needs": false,
+    "why": "Using DeepSeek for bulk calls preserves the Claude plan's limited weekly credits."
+   },
+   {
+    "key": "codex_plan_has_credit",
+    "needs": false,
+    "why": "DeepSeek fills the Codex seats because bulk reviews quickly exhaust the ChatGPT plan's Codex credits."
+   }
+  ],
+  "unlinked": [
+   "DeepSeek is cheap to run on its own per-token API key."
+  ]
+ },
+ "d12": {
+  "links": [
+   {
+    "key": "C01",
+    "needs": "supported",
+    "why": "Archive access beat blind attempts on the higher-headroom task, so the test should preserve access to prior work."
+   },
+   {
+    "key": "E03",
+    "needs": "fail",
+    "why": "Showing dead-end notes by default missed the equal-token win threshold, motivating a test of on-demand access."
+   }
+  ],
+  "unlinked": [
+   "Including dead-end notes in every prompt added about 440 input tokens per call, so an index could reduce token use.",
+   "Agents reported avoiding earlier failures, but cited prior attempts so routinely that those reports do not establish whether notes prevent repeated failures."
+  ]
+ },
+ "d13": {
+  "links": [
+   {
+    "key": "cost_estimates_within_50pct",
+    "needs": true,
+    "why": "The decision to run all 300 attempts relies on the $8–$13 cost estimate, which was revised after a two-attempt smoke test."
+   }
+  ],
+  "unlinked": []
+ },
+ "d14": {
+  "links": [
+   {
+    "key": "task_below_model_ceiling",
+    "needs": false,
+    "why": "E04's task leaves too little room for gpt-6.2-sol to improve over more attempts."
+   }
+  ],
+  "unlinked": [
+   "Human attention is the scarce resource, so the next experiments should focus on human–AI collaboration."
+  ]
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "constraints": {
+  "codex_plan_has_credit": "the ChatGPT plan can run Codex reviews",
+  "openai_model_available_without_plan": "Codex's model can run without spending the ChatGPT plan",
+  "claude_plan_headroom_ok": "bulk agent calls on the Claude subscription are acceptable to the owner",
+  "deepseek_tools_off": "DeepSeek runs with no shell, file or web tools",
+  "deepseek_fast_enough": "a DeepSeek call finishes in a couple of minutes",
+  "member_accept_checks_citations": "a member's accept means the proposal's citations were checked",
+  "hand_labels_correct": "the hand-made answer key for E02 is correct",
+  "reviewers_read_when_told": "reviewers given tools and told to read the cited papers do read them",
+  "models_do_not_recall_published_solutions": "agents do not reproduce published solutions to the task from memory",
+  "agent_programs_run_on_shifted_set": "agents' programs run without crashing on the shifted hidden set",
+  "task_below_model_ceiling": "the task leaves room for the model to improve over many attempts",
+  "cost_estimates_within_50pct": "run cost estimates land within 50% of the actual spend",
+  "docker_sandbox_isolated": "candidate code runs only in the no-network Docker sandbox",
+  "arxiv_metadata_available": "arXiv metadata and full text can be fetched for every cited id"
+ },
+ "experiments": {"E01": "pass|fail|pending", "E02": "pass|fail|pending", "E03": "pass|fail|pending",
+                 "E04": "pass|fail|pending", "E05": "pass|fail|pending"},
+ "claims": {"C01": "supported|not_shown|hypothesis", "C02": "", "C03": "", "C04": "", "C05": "", "C06": "",
+            "C07": "", "C08": "", "C09": "", "C10": ""}
+}

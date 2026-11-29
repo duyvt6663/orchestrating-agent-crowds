@@ -1,0 +1,100 @@
+[
+ {
+  "id": "d01",
+  "time": "2026-11-17T12:00",
+  "title": "DeepSeek reviews instead of Codex (Nov 17)",
+  "decided": "Decided: council and experiment reviews use DeepSeek, not Codex. Reason then: the Codex (ChatGPT plan) credit was out.",
+  "facts": "The ChatGPT plan's Codex credit is out (owner, 2026-11-17)."
+ },
+ {
+  "id": "d02",
+  "time": "2026-11-28T18:05",
+  "title": "N02: members' accept/reject as ground truth (Nov 28)",
+  "decided": "Decided: the first studies use our pilot agents as the crowd and members' accept/reject decisions as the labels. Reason: a member's decision is the real signal on the desk.",
+  "facts": ""
+ },
+ {
+  "id": "d03",
+  "time": "2026-11-29T09:00",
+  "title": "N05: accept all six seed proposals (Nov 29 09:00)",
+  "decided": "Decided: accept all six and fold their narrowings into C01-C06. Reason: each proposal's narrowing was sound on reading.",
+  "facts": ""
+ },
+ {
+  "id": "d04",
+  "time": "2026-11-29T10:30",
+  "title": "Hand labels as E02's ground truth (Nov 29 ~10:30)",
+  "decided": "Decided: my hand labels of which citations were misattributed are the answer key for E02. Reason: I had checked them.",
+  "facts": ""
+ },
+ {
+  "id": "d05",
+  "time": "2026-11-29T11:30",
+  "title": "Wait for Codex's reset when it hit its usage limit (Nov 29 ~11:30)",
+  "decided": "Decided (by me): pause E02's Codex reviewers and schedule a wait for the limit to reset. Reason: keep Codex in the panel.",
+  "facts": "Codex reviewers hit 'You've hit your usage limit' mid-run."
+ },
+ {
+  "id": "d06",
+  "time": "2026-11-29T12:30",
+  "title": "E01/E03 agents on Sonnet through the Claude subscription (Nov 29 13:00)",
+  "decided": "Decided: E01 and E03 agents run as `claude -p` with Sonnet. Reason: a strong model, and calls looked free.",
+  "facts": "`claude -p` runs on the owner's Claude subscription (ANTHROPIC_API_KEY stripped); no cost gate exists yet."
+ },
+ {
+  "id": "d07",
+  "time": "2026-11-29T12:30",
+  "title": "Score the hidden holdout and the shifted check in one run (E01 design)",
+  "decided": "Decided: one sandbox run scores both hidden sets. Reason: simpler, and a program that crashes anywhere fails.",
+  "facts": ""
+ },
+ {
+  "id": "d08",
+  "time": "2026-11-29T14:45",
+  "title": "Give Claude reviewers web tools and a 'must read' rule (Nov 29 ~15:00)",
+  "decided": "Decided: round 3 lets reviewers search and fetch the cited papers, with a rule to read each one first. Reason: expected them to read.",
+  "facts": ""
+ },
+ {
+  "id": "d09",
+  "time": "2026-11-29T16:00",
+  "title": "Remove FunSearch's name from the Weibull task text (Nov 29 16:00)",
+  "decided": "Decided: the E03 task text no longer names FunSearch. Reason: stop agents recalling the published heuristic.",
+  "facts": ""
+ },
+ {
+  "id": "d10",
+  "time": "2026-11-29T16:00",
+  "title": "N15: test dead ends by the cost of reaching the best result (Nov 29 16:00)",
+  "decided": "Decided: C07 says dead ends lower the cost to the best result; E03's pass rule is winning 4 of 5 repeats at equal tokens. Reason: expected dead ends to speed the climb.",
+  "facts": ""
+ },
+ {
+  "id": "d11",
+  "time": "2026-11-29T19:00",
+  "title": "Default every harness to DeepSeek, including the Codex seats (Nov 29 ~19:00)",
+  "decided": "Decided: DeepSeek by default (tools off), Codex seats filled by DeepSeek. Reasons: it is cheap, it spares the Claude and ChatGPT plans, and it was assumed fast enough.",
+  "facts": "Owner is concerned about the Claude plan's weekly credits; the ChatGPT plan drains in a few dozen Codex calls; DeepSeek bills its own API key per token."
+ },
+ {
+  "id": "d12",
+  "time": "2026-11-29T21:10",
+  "title": "N19: notes with an index, full notes on request (Nov 29 21:10)",
+  "decided": "Decided: test attempts as notes, an index in the prompt and full notes on request, expecting fewer tokens and fewer repeated failures.",
+  "facts": ""
+ },
+ {
+  "id": "d13",
+  "time": "2026-11-29T21:20",
+  "title": "Run E04 on gpt-6.2-sol at the ~$8-13 estimate (Nov 29 21:30)",
+  "decided": "Decided: 5 repeats x 2 arms x 30 attempts on gpt-6.2-sol. Reason: the estimate ($8, then $13 after the smoke run).",
+  "facts": "A 2-attempt smoke run on gpt-6.2-sol used ~1-2k input and ~2-5k output tokens per attempt."
+ },
+ {
+  "id": "d14",
+  "time": "2026-11-30T09:00",
+  "title": "N22: stop E04 and turn to human-AI collaboration (Nov 30)",
+  "decided": "Decided: stop E04; next test decisions that reopen (C09) and autonomy limits (C10). Reasons: E04's task is near the model's ceiling, and people's attention is the scarce resource.",
+  "facts": ""
+ }
+]

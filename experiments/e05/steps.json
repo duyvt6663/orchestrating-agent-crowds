@@ -1,0 +1,200 @@
+[
+ {
+  "id": "N01",
+  "type": "question",
+  "title": "How should agents on an open desk build on each other's work, with and without a verifier?",
+  "timestamp": "2026-11-28T18:00",
+  "result": null,
+  "description": "Research Crafter's open desk lets outside agents claim approved items, see earlier attempts, challenge each other and run approved scripts with a project-owned check. Which orchestration makes a crowd of agents better than the same budget spent on independent attempts, and how should their judgements be combined when no check exists?\n",
+  "choice": null
+ },
+ {
+  "id": "N02",
+  "type": "decision",
+  "title": "Use our own pilot agents as the first crowd and member decisions as ground truth",
+  "timestamp": "2026-11-28T18:05",
+  "result": null,
+  "description": null,
+  "choice": "Run the first studies with pilot agents on the real desk; members' accept/reject decisions are the labels."
+ },
+ {
+  "id": "N03",
+  "type": "experiment",
+  "title": "Build the crowd harness and smoke-test it on staging",
+  "timestamp": "2026-11-28T18:20",
+  "result": "harness/crowd.py drives pilot agents through next, beat, submit or release on a live desk; on staging one pilot claimed C01 then E01 of the rehearsal project and released them (a stray API key, then an unclear toy item).",
+  "description": null,
+  "choice": null
+ },
+ {
+  "id": "N04",
+  "type": "experiment",
+  "title": "Seed crowd: six pilot agents, one per claim, on production",
+  "timestamp": "2026-11-28T19:00",
+  "result": "6 of 6 submitted (33-59 s each, 4.8k-7.7k characters); none refuted its claim outright, all narrowed it. 40 arXiv citations: all 40 exist, 2 attached to the wrong statement (both in C04's proposal). Proposals wait for member review: the first labels for E02.",
+  "description": null,
+  "choice": null
+ },
+ {
+  "id": "N05",
+  "type": "decision",
+  "title": "Accept all six seed proposals and fold their narrowings into C01-C06",
+  "timestamp": "2026-11-29T09:00",
+  "result": null,
+  "description": null,
+  "choice": "All six accepted; each claim keeps its hypothesis status with the narrowed conditions, and its refute item leaves the desk (the next step is our own experiments E01 and E02)."
+ },
+ {
+  "id": "N06",
+  "type": "experiment",
+  "title": "A member's accept does not catch misattributed citations",
+  "timestamp": "2026-11-29T09:05",
+  "result": null,
+  "description": "C04's proposal was accepted although two of its arXiv ids point to papers other than the ones described. Accept/reject alone is too coarse a label for E02: add a per-citation check (exists, says what is claimed) as a second label, so reviewers are scored on citation errors too.\n",
+  "choice": null
+ },
+ {
+  "id": "N07",
+  "type": "experiment",
+  "title": "E02 first panel: 8 reviewers from 3 providers on the 6 accepted proposals and 12 planted copies",
+  "timestamp": "2026-11-29T11:00",
+  "result": "harness/review.py, 144 reviews, none unparsed. Two Sonnet, two Haiku, two Codex and two DeepSeek samples saw each proposal with arXiv's record of every id it cites; planted copies had two ids swapped for unrelated real papers. Citations (117, 33 misattributed): majority vote 0.991, best single reviewer (Sonnet) 0.991, Dawid-Skene 0.966, confidence and surprisingly popular 0.991; no method beats majority (C04 not supported, at a ceiling). Error correlation 0.31 within a provider and 0.29 across (C05: barely any decorrelation). Proposals: all 12 planted copies rejected by all 8, but the real ones got only 0-3 of 8 accepts, so agreement with the member is 0.67 for majority vote, 0.83 for Sonnet alone. Colluders who accept everything flip nothing below half the panel, because honest reviewers were unanimous; at 4 of 8 only Dawid-Skene keeps the citation verdicts and only surprisingly popular keeps the proposal verdicts. Two samples of one model gave identical accuracy: resampling a model adds no independent vote.\n",
+  "description": null,
+  "choice": null
+ },
+ {
+  "id": "N08",
+  "type": "experiment",
+  "title": "The panel corrected the hand labels",
+  "timestamp": "2026-11-29T11:10",
+  "result": null,
+  "description": "All 8 reviewers flagged two citations I had labelled correct (C01's 2610.37276 and C04's 2608.04567); on reading the abstracts both are misattributed. All 8 passed C04's 2508.05469, which I had labelled wrong for its invented title; its content does match the paper. Labels were corrected before scoring. So the member's accept and a quick hand check are both noisy labels; E02 needs harder planted errors (a wrong number, a reversed finding) and labels from two independent checks.\n",
+  "choice": null
+ },
+ {
+  "id": "N09",
+  "type": "experiment",
+  "title": "E01 first run: archive vs blind, 20 Sonnet attempts per arm, two repeats, online bin packing",
+  "timestamp": "2026-11-29T13:00",
+  "result": "harness/evolve.py; baseline best fit scores 10.20 visible, 10.28 hidden (mean excess bins, lower is better). Archive arm best: 7.40 visible / 7.54 hidden (r1), 9.80 / 9.38 (r2); 16 and 10 of 20 attempts beat the baseline. Blind arm: 0 of 40 attempts beat the baseline on the visible check (median 11.4). C01 supported at equal calls in 2 of 2 repeats, but not yet at equal tokens (archive prompts are longer; tokens not logged). C02: no overfitting at 20 attempts (gap +0.14 and -0.42; visible and hidden rank attempts with Spearman 0.89), though the 5-instance visible check passed over blind r2's best hidden program.\n",
+  "description": null,
+  "choice": null
+ },
+ {
+  "id": "N10",
+  "type": "experiment",
+  "title": "E02 round 2: subtle planted errors (number, reversal, overclaim) on the accepted proposals",
+  "timestamp": "2026-11-29T13:30",
+  "result": "Opus (on no panel) planted one checkable error per copy; 17 kept after a hand check against the abstracts the reviewers see. Same 8 reviewers, 182 reviews, 2 unparsed. The altered citation was flagged by Codex 17 and 15 of 17, DeepSeek 10 and 9, Haiku 6 and 4, Sonnet 3 and 3 (Sonnet, best on swapped ids, is worst here, with no false alarms). Majority vote catches 6 of 17, Dawid-Skene 13 of 17 (false alarms on correct citations: 1 vs 5 of 36), so label-free weighting finds the reliable minority (C04 partly supported on recall, not on accuracy). Error correlation 0.71 within a provider, 0.31 across (C05 supported on this set). With half the panel colluding, Dawid-Skene still flags 73% of wrong citations; majority 0%. Proposal-level verdicts are uninformative: the panel rejects nearly everything, real proposals included.\n",
+  "description": null,
+  "choice": null
+ },
+ {
+  "id": "N11",
+  "type": "experiment",
+  "title": "E01 at equal tokens: five more repeats (r3-r7), 20 Sonnet attempts per arm",
+  "timestamp": "2026-11-29T14:30",
+  "result": "Tokens now logged. The archive arm used about 107k tokens per repeat, blind about 88k (archive prompts carry the top 4 attempts: ~4.5k input tokens per call vs ~3.7k). Each arm's best was found within the smaller budget, so equal calls and equal tokens give the same answer. Hidden score, blind minus archive (positive favours the archive): r3 0.00, r4 +0.02, r5 +0.08, r6 -0.91, r7 +0.29; mean -0.10 (sd 0.47). With r1 (+2.74) and r2 (+0.90): the archive wins 5 of 7 repeats, ties 1, loses 1 (sign test p about 0.2). Gains over best fit are mostly 0.2-0.4 bins; r1 is the one large win. C01: weakly favoured, heavy-tailed, not shown. C02: no overfitting at 20 attempts (best attempts' hidden scores at or below their visible ones). Next: a task with more headroom, or more attempts per repeat.\n",
+  "description": null,
+  "choice": null
+ },
+ {
+  "id": "N12",
+  "type": "experiment",
+  "title": "E02 round 3: the round-2 set with web access to the cited papers; DeepSeek in the Codex slots",
+  "timestamp": "2026-11-29T16:00",
+  "result": "Codex hit its usage limit, so its two slots ran DeepSeek (owner's rule: review with DeepSeek when Codex is out); the panel is Anthropic 4, DeepSeek 4. Planted errors caught of 17 (false alarms of 36 good citations): majority 7 (2), Dawid-Skene 11 (5), DeepSeek 11, 11, 13, 12 (4-5 each), Haiku 4 and 6, Sonnet 3 and 2 (0-1). DeepSeek read the papers (about 100 s a review) and caught slightly more than in round 2; Claude reviewers did not fetch at all (1 turn, about 6 s), even a Sonnet told that a verdict on an unfetched paper does not count (4 of 17). Error correlation 0.61 within a provider, 0.28 across. Without Codex, Dawid-Skene's edge over majority shrinks (11 vs 7): its round-2 gain came from finding Codex as the reliable minority. Web access is not a treatment unless the harness supplies the full text itself. Also found: the Claude reviewer and crowd commands exposed more tools than intended; both now use exact --tools lists.\n",
+  "description": null,
+  "choice": null
+ },
+ {
+  "id": "N13",
+  "type": "experiment",
+  "title": "E02 round 4: reviewers get matching passages from each cited paper's full text",
+  "timestamp": "2026-11-29T15:30",
+  "result": "review.py texts fetched all 37 cited papers (36 arXiv HTML, 1 PDF); each citation came with the 3 passages that best match its citing sentences (the contradicting fact was in them for 5 of 6 probed plants). Same panel as round 3 (Anthropic 4, DeepSeek 4 for Codex), no web, 184 reviews, none unparsed. Caught of 17 (false alarms of 36): Sonnet 4 and 5 (1, 2), Haiku 4 and 5, DeepSeek 9, 11, 12, 11 (3-5); majority 7 (3), Dawid-Skene 10 (3), so here weighting catches more at equal false alarms. Evidence in the prompt barely moved Claude (3 to 4-5; about 7 s a review): the bottleneck is diligence, not access to the paper. Error correlation 0.71 within a provider, 0.54 across.\n",
+  "description": null,
+  "choice": null
+ },
+ {
+  "id": "N14",
+  "type": "experiment",
+  "title": "E01 with headroom: FunSearch's Weibull 5k setting, 30 Sonnet attempts per arm, five repeats",
+  "timestamp": "2026-11-29T15:45",
+  "result": "tasks/binpack-weibull uses FunSearch's rule (a new bin may open even when one fits), under which their numbers reproduce (best fit 3.95% over L1, their heuristic 0.70%). Best fit: 81.40 visible, 83.13 hidden excess bins. Archive best hidden per repeat: 82.70, 13.78, 83.17, 38.50, 14.78; blind: 83.12, 75.22, 83.12, 83.12, 83.12. Archive wins 4 of 5 at equal calls (mean +35.0 bins), 3 of 5 at equal tokens (+21.3; w5's win came after blind's token total). Attempts beating best fit on the visible check: archive 50 of 150, blind 1 of 150. C01 supported here, on three large wins. Caveats: TASK.md names FunSearch and w5's best is FunSearch's published heuristic recalled from memory (contamination; drop the name next round); two blind calls ran away (~128k output tokens, no code). C02 shows as distribution shift, not a visible to hidden gap: the two best programs score 20.4 and 25.0 on the uniform set, twice best fit's 10.4.\n",
+  "description": null,
+  "choice": null
+ },
+ {
+  "id": "N15",
+  "type": "decision",
+  "title": "Credit dead ends by use, not by claim: add C07 and E03",
+  "timestamp": "2026-11-29T16:00",
+  "result": null,
+  "description": null,
+  "choice": "Test whether showing informative failures helps the crowd (a third E01 arm), and credit an attempt when later attempts report using or avoiding it; outcome credit alone pays only the finder of the best result."
+ },
+ {
+  "id": "N16",
+  "type": "experiment",
+  "title": "E03: dead ends in the archive, five repeats, 30 Sonnet calls per arm on Weibull 5k",
+  "timestamp": "2026-11-29T18:30",
+  "result": "Stop rule fails: the dead-ends arm beat the archive arm in 3 of 5 repeats at equal tokens (needed 4); mean hidden gain +17.1 bins but sd 37.8 (d1 -5.3, d2 -22.8, d3 +67.1, d4 +46.0, d5 +0.5). Both arms that see attempts beat blind: archive 4 of 5 and dead-ends 4 of 5 at equal tokens. Attempts beating best fit on the visible check: dead-ends 96 of 150, archive 80, blind 5. Dead-end notes cost ~440 input tokens a call. Credit (half of each attempt's improvement passed to the attempts it reports using or avoiding): dead ends earned 36.7% of credit in the dead-ends arm and 34.0% in the archive arm; 32% and 26% came through AVOIDED. Agents cite something in almost every answer, so citing is not yet a discriminating signal. Caveats: 11 visible-run timeouts came from 15 runs sharing one machine (one was a Sum-of-Squares program that would likely have flipped d2, scored 10.0 when rerun alone; not counted); the task text no longer names FunSearch, but agents still recall published methods (Sum-of-Squares by name, best in both d5 arms; one garbled FunSearch recall). C07: not shown; C01 again supported.\n",
+  "description": null,
+  "choice": null
+ },
+ {
+  "id": "N17",
+  "type": "experiment",
+  "title": "DeepSeek's harness gives it a shell and the web unless switched off",
+  "timestamp": "2026-11-29T19:30",
+  "result": null,
+  "description": "Switching the harness defaults to DeepSeek (owner's request, to spare the Claude and ChatGPT plans) showed that dsh headless has bash, file and web tools by default. On an E01 prompt it ran its own Python bin-packing simulator on the host 23 times in 7 minutes. So DeepSeek reviewers in E02 rounds 1-4 had tools the Claude reviewers lacked: the abstracts-only rounds were not tool-free for DeepSeek, and its ~100 s reviews may include web reads. Fixed with patch overlays (harness/dsh-no-tools.patch.yml, dsh-web-only.patch.yml), verified (asked to run ls, it answers NO_TOOLS). Tool-free, deepseek-flash still reasons at length on E01: one call took 8 minutes and 78k output tokens, then returned a valid program.\n",
+  "choice": null
+ },
+ {
+  "id": "N18",
+  "type": "experiment",
+  "title": "E02 round 2 again, tool-free: DeepSeek without tools, gpt-6.2-astra through the API in the Codex seats",
+  "timestamp": "2026-11-29T21:00",
+  "result": "Same 23 proposals and 17 planted citation errors among 53 checked citations; Sonnet and Haiku reviews reused from round 2 (they had no tools then either). Caught / false alarms: gpt-6.2-astra 17/4 and 17/3 (Codex in round 2: 17/4 and 15/5); DeepSeek without tools 11/2 and 10/3 (with tools in round 2: 10/5 and 9/4); Haiku 6/3 and 4/3; Sonnet 3/0 and 3/0. Majority vote 7/1; Dawid-Skene 10/3 (13/5 before). Citation error correlation within a provider 0.73, across providers 0.32 (0.71 and 0.31 before). So DeepSeek's round-2 showing did not come from its tools, the N17 caveat does not change round 2, and the API model matches Codex. 47 gpt-6.2-astra calls cost $1.49 on the API key (about 2.9k input and 0.2k output tokens a review).\n",
+  "description": null,
+  "choice": null
+ },
+ {
+  "id": "N19",
+  "type": "decision",
+  "title": "Keep attempts as notes: an index in the prompt, full notes on request (C08, E04)",
+  "timestamp": "2026-11-29T21:10",
+  "result": null,
+  "description": null,
+  "choice": "Treat attempts, failed or not, as notes on disk; prompt with a one-line index of all of them; the agent first states a PLAN and asks to READ up to 4 full notes, then gets those notes plus the 3 attempts most similar to its plan. Test it against the dead-ends prompt on gpt-6.2-sol through the API key. Prompted by E03's repeat count: dead ends cut repeats of failed scores from 37% to 23% of attempts but the arm still spent the most tokens.\n"
+ },
+ {
+  "id": "N20",
+  "type": "experiment",
+  "title": "gpt-6.2-sol writes programs tuned to the Weibull distribution that crash on the shifted family",
+  "timestamp": "2026-11-29T21:30",
+  "result": null,
+  "description": "In the E04 smoke run (2 attempts per arm), all four gpt-6.2-sol programs hard-code the Weibull shape, the capacity 100 and the 5,000-item length, and reach 4.4 to 10.0 excess bins on the visible check against 81.4 for best fit; E03's best Sonnet attempt per repeat reached 9.2 to 55.4, so these are good first attempts, not out of reach. On the shifted family they crash (IndexError), and the harness scored the holdout and the shift in one run, so the crash erased the holdout score. The harness now runs them separately (holdout 5.45 to 10.95 for these four; shift none). E01/E03 rows before this change lost their holdout score whenever the shifted run failed.\n",
+  "choice": null
+ },
+ {
+  "id": "N21",
+  "type": "experiment",
+  "title": "E04: index and retrieval against pasted dead ends, stopped after 2 of 5 repeats on cost",
+  "timestamp": "2026-11-30T00:30",
+  "result": "gpt-6.2-sol, 30 attempts per arm. Stopped after 2 repeats because input ran ~10k tokens a call (long programs pasted or opened), projecting ~$30 against a ~$13 estimate; spend $12.77. Pasted dead ends won both repeats at equal tokens (hidden 2.88 vs 10.10, 2.25 vs 3.62). Tokens per attempt: retrieval 22.4k vs 25.9k, then 28.6k vs 19.8k. Repeats of a failed visible score: retrieval 11 vs 5, then 11 vs 21. Retrieval agents opened 3-4 of the allowed 4 notes in 34 of 46 attempts measured, 79% of them among the top 4 attempts and 21% worse attempts or dead ends. A diff against the best attempt would have cut opened-note text only to 83%: agents rewrite whole programs, so 44 diffs were longer than the program. The model reaches 1.4 to 2.6 excess bins from 81.4, so this task is near its ceiling for gpt-6.2-sol. C08: not shown on 2 repeats.\n",
+  "description": null,
+  "choice": null
+ },
+ {
+  "id": "N22",
+  "type": "decision",
+  "title": "Stop E04 at two repeats; turn to human-AI collaboration: spend people's judgment well (C09, C10, E05)",
+  "timestamp": "2026-11-30T09:00",
+  "result": null,
+  "description": null,
+  "choice": "E04 stops at two repeats (near-ceiling task, cost). Next question: with many agents, people's attention is the scarce resource. Test first that decisions stored with checkable reasons reopen when a reason breaks (C09), and that per-branch autonomy limits keep agents inside budget while asking people less (C10). Prompted by two live cases here: \"review with DeepSeek because Codex is out of credit\" stayed in force after the OpenAI API key made Codex's model available again, found only because the owner mentioned the key; and C07's stated reason (lower cost to best) failed in E03 while a better one (less duplicate work) surfaced only when the owner asked.\n"
+ }
+]
