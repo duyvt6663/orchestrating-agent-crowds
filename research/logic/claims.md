@@ -50,3 +50,15 @@
 - **Conditions**: Verifier setting; the same attempts available to both arms; equal total tokens for the score comparison; a repeat is an attempt whose visible score equals an earlier non-improving attempt's.
 - **Falsification**: The retrieval arm spends as many tokens per attempt, or repeats failures as often, or reaches a worse hidden score at equal tokens in most repeats.
 - **Dependencies**: C07
+## C09: Decisions stored with checkable reasons reopen when a reason breaks, without crying wolf
+- **Statement**: When each decision records the reasons it rests on as checkable links (a claim and the status it needs, a metric and its threshold, or a named constraint), a rule that reopens the decision when a linked reason changes catches most of the decisions whose reason broke, and most of its reopenings are real.
+- **Status**: hypothesis
+- **Conditions**: One project's record; reasons linked when the decision is made (an LLM may suggest links, a person accepts them); "broke" judged by the decision's owner on seeing the reopening; free-text reasons with no link are out of scope.
+- **Falsification**: Fewer than half of the decisions whose reason broke are reopened, or fewer than 7 in 10 reopenings are judged real.
+- **Dependencies**: none
+## C10: Per-branch autonomy limits let agents ask people less without overrunning budgets
+- **Statement**: Agents given explicit limits per branch (spend, call count, scope, which metric counts) and told to escalate only at those limits ask people fewer questions than agents that ask before costly steps, with no more overruns of the budget a person approved.
+- **Status**: hypothesis
+- **Conditions**: Limits set by a person before the run; an overrun is spend above the approved estimate without a stop; questions counted per unit of work done.
+- **Falsification**: Limited agents ask as often, or overrun approved budgets more often, than agents that ask before each costly step.
+- **Dependencies**: none

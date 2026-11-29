@@ -39,3 +39,12 @@
 - **Expected outcome**: The retrieve arm uses fewer tokens per attempt and repeats fewer failures, with an equal or better hidden score at equal tokens.
 - **Stop rule**: Pass if, in at least 4 of 5 repeats, the retrieve arm has fewer tokens per attempt and fewer repeats, and its hidden score at equal tokens is no worse.
 - **Status**: run
+## E05: Replay this project's decisions with checkable reasons
+- **Setup**: This project's record (decision steps N05, N15, N19, N22 and the operating decisions made in sessions: reviewer choice, default models, cost limits), November 2026; reasons written as links before looking at later steps.
+- **Metrics**: decisions whose reason broke, found by hand; of those, reopened by the rule (recall); reopenings judged real by the owner (precision); delay from the breaking step to the reopening
+- **Verifies**: C09
+- **Dependencies**: none
+- **Procedure**: For each decision, write its reasons as links (claim id and status, metric and threshold, or constraint). Replay the later steps in order; reopen a decision when a linked claim changes status, a linked metric crosses its threshold, or a linked constraint is recorded as changed. Separately, the owner lists the decisions whose reason broke. Then run it forward for two weeks on new decisions.
+- **Expected outcome**: The rule reopens the reviewer-choice decision at the OpenAI-key step and C07's E03 plan at N16, with few spurious reopenings.
+- **Stop rule**: Pass if recall is at least 0.5 and precision at least 0.7 over the replay and the two forward weeks; the replay alone (under 10 decisions) is a pilot, not a pass.
+- **Status**: planned

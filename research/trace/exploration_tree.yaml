@@ -267,3 +267,20 @@ tree:
           agents rewrite whole programs, so 44 diffs were longer than the program. The model reaches 1.4 to 2.6 excess
           bins from 81.4, so this task is near its ceiling for gpt-6.2-sol. C08: not shown on 2 repeats.
         support_level: weak
+      - id: N22
+        type: decision
+        title: "Stop E04 at two repeats; turn to human-AI collaboration: spend people's judgment well (C09, C10, E05)"
+        provenance: user
+        timestamp: "2026-11-30T09:00"
+        choice: >
+          E04 stops at two repeats (near-ceiling task, cost). Next question: with many agents, people's attention is
+          the scarce resource. Test first that decisions stored with checkable reasons reopen when a reason breaks
+          (C09), and that per-branch autonomy limits keep agents inside budget while asking people less (C10).
+          Prompted by two live cases here: "review with DeepSeek because Codex is out of credit" stayed in force after
+          the OpenAI API key made Codex's model available again, found only because the owner mentioned the key; and
+          C07's stated reason (lower cost to best) failed in E03 while a better one (less duplicate work) surfaced only
+          when the owner asked.
+        alternatives:
+          - "More E04 repeats or a harder E01 task (agent-agent context cost)"
+          - "A ranked decision queue first (needs fewer, better questions, which the limits provide)"
+          - "Track records for people and agents first (small samples; Dawid-Skene already covers agent reviewers)"
