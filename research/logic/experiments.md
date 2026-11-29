@@ -38,4 +38,4 @@
 - **Procedure**: Two arms, five repeats, 30 attempts each: deadends (E03's prompt: top 4 attempts with code, 4 recent dead-end notes) and retrieve (index of every attempt; turn 1 PLAN and READ up to 4 notes; turn 2 those notes plus the 3 attempts most similar to the plan, then the code). Both turns count toward tokens.
 - **Expected outcome**: The retrieve arm uses fewer tokens per attempt and repeats fewer failures, with an equal or better hidden score at equal tokens.
 - **Stop rule**: Pass if, in at least 4 of 5 repeats, the retrieve arm has fewer tokens per attempt and fewer repeats, and its hidden score at equal tokens is no worse.
-- **Status**: running
+- **Status**: run

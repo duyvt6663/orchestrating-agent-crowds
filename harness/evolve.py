@@ -27,6 +27,7 @@ runs in the sandbox.
 import argparse
 import hashlib
 import importlib.util
+import difflib
 import json
 import math
 import os
@@ -46,7 +47,7 @@ import budget
 
 ROOT = Path(__file__).resolve().parent.parent
 TASK = ROOT / "tasks" / "binpack"
-ARMS = ("blind", "archive", "deadends", "retrieve")
+ARMS = ("blind", "archive", "deadends", "retrieve", "retdiff")
 OUTPUT_CAP = 16_000  # CLAUDE_CODE_MAX_OUTPUT_TOKENS per call: two E01 calls ran away to ~128k output tokens (N14)
 # No tools at all, no MCP servers, no session saved. Ignores user settings, so a stray ANTHROPIC_API_KEY there cannot
 # override the signed-in Claude login. {model} is filled from --model.
@@ -158,6 +159,19 @@ def index_line(a: dict) -> str:
 def note(a: dict) -> str:
     code = f"```python\n{a['code'].strip()}\n```" if a.get("code") else "(no code)"
     return f"--- attempt #{a['index']} ({_outcome(a)}) ---\nIDEA: {_idea(a)}\n{code}"
+
+
+def diff_note(a: dict, best: dict) -> str:
+    """A note as its idea plus a unified diff against the best attempt's code (retdiff arm): the full program only when
+    it is the best, or when the diff would be longer than the program."""
+    if a["index"] == best["index"] or not a.get("code") or not best.get("code"):
+        return note(a)
+    diff = "".join(difflib.unified_diff(best["code"].splitlines(True), a["code"].splitlines(True),
+                                        f"#{best['index']}", f"#{a['index']}", n=2))  # fmt: skip
+    if len(diff) >= len(a["code"]):
+        return note(a)
+    return f"--- attempt #{a['index']} ({_outcome(a)}) ---\nIDEA: {_idea(a)}\nCode as a diff against the best attempt " \
+           f"#{best['index']}:\n```diff\n{diff.strip()}\n```"
 
 
 def retrieve_prompts(task_text: str, baseline: str, archive: list[dict]) -> tuple[str, str]:
@@ -447,9 +461,9 @@ def run_arm(arm: str, args: argparse.Namespace, ctx: dict, log: Log) -> None:
     dead = args.dead if arm == "deadends" else 0
     for index in range(1, args.budget + 1):
         answer, extra = None, {}
-        if arm == "retrieve":
+        if arm in ("retrieve", "retdiff"):
             shown = sorted(a["index"] for a in archive)
-            answer, seconds, tokens, extra = ask_retrieve(ctx, archive, args)
+            answer, seconds, tokens, extra = ask_retrieve(ctx, archive, args, diff=arm == "retdiff")
             code = extract_code(answer) if answer else None
         else:
             prompt = build_prompt(ctx["task_text"], ctx["baseline"], ctx["baseline_row"]["visible"], shows, args.k,
@@ -474,7 +488,8 @@ def run_arm(arm: str, args: argparse.Namespace, ctx: dict, log: Log) -> None:
             tokens=tokens, improved=improved, shown=shown, **meta, **extra, **tail, code=code)  # fmt: skip
 
 
-def ask_retrieve(ctx: dict, archive: list[dict], args: argparse.Namespace) -> tuple[str | None, float, dict | None, dict]:
+def ask_retrieve(ctx: dict, archive: list[dict], args: argparse.Namespace,
+                 diff: bool = False) -> tuple[str | None, float, dict | None, dict]:  # fmt: skip
     """Two turns: the index and a PLAN/READ ask; then the same prefix, the agent's plan, the notes it asked for and the
     attempts most similar to its plan, and the usual write-the-code ask. Tokens are the sum of both turns."""
     head, tail = retrieve_prompts(ctx["task_text"], ctx["baseline"], archive)
@@ -485,7 +500,13 @@ def ask_retrieve(ctx: dict, archive: list[dict], args: argparse.Namespace) -> tu
         plan, read = parse_plan(first, known, args.reads)
         by_id = {a["index"]: a for a in archive}
         sims = similar(archive, plan, args.similar, set(read))
-        notes = NOTES.format(plan=plan or "(none given)", read="\n".join(note(by_id[i]) for i in read) or "(none)",
+        if diff:  # the best attempt in full, every other note as a diff against it
+            best = top_k(archive, 1)[0]
+            read = [best["index"]] + [i for i in read if i != best["index"]]
+            text = "\n".join(diff_note(by_id[i], best) for i in read)
+        else:
+            text = "\n".join(note(by_id[i]) for i in read)
+        notes = NOTES.format(plan=plan or "(none given)", read=text or "(none)",
                              similar="\n".join(index_line(a) for a in sims) or "(none)")  # fmt: skip
         answer, s2, t2 = ask(ctx["agent"], head + notes + tail, args.agent_timeout)
     except subprocess.TimeoutExpired:
@@ -559,7 +580,8 @@ def _best(base: dict, rs: list[dict], costs: list[int], calls: int, budget: floa
 
 
 PAIRS = (("blind", "archive"), ("blind", "deadends"), ("archive", "deadends"), ("archive", "retrieve"),
-         ("deadends", "retrieve"))
+         ("deadends", "retrieve"), ("deadends", "retdiff"),
+         ("retrieve", "retdiff"))
 
 
 def summary(paths: list[Path]) -> None:
@@ -740,7 +762,7 @@ def main() -> None:
     if args.agent_timeout is None:  # deepseek-flash reasons at length: ~8 min and ~78k output tokens a call (N17)
         args.agent_timeout = 900 if args.model == "deepseek" else 300
     model = budget.costly_model(args.agent.replace("{model}", args.model))
-    calls = sum(2 if a == "retrieve" else 1 for a in arms) * args.budget
+    calls = sum(2 if a in ("retrieve", "retdiff") else 1 for a in arms) * args.budget
     budget.gate({model: calls} if model else {}, args.approve_costly)
     args.task = args.task.resolve()
     core = load_core(args.task)

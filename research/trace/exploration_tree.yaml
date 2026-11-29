@@ -252,3 +252,18 @@ tree:
           the harness scored the holdout and the shift in one run, so the crash erased the holdout score. The harness
           now runs them separately (holdout 5.45 to 10.95 for these four; shift none). E01/E03 rows before this change
           lost their holdout score whenever the shifted run failed.
+      - id: N21
+        type: experiment
+        title: "E04: index and retrieval against pasted dead ends, stopped after 2 of 5 repeats on cost"
+        provenance: ai-executed
+        timestamp: "2026-11-30T00:30"
+        result: >
+          gpt-6.2-sol, 30 attempts per arm. Stopped after 2 repeats because input ran ~10k tokens a call (long
+          programs pasted or opened), projecting ~$30 against a ~$13 estimate; spend $12.77. Pasted dead ends won both
+          repeats at equal tokens (hidden 2.88 vs 10.10, 2.25 vs 3.62). Tokens per attempt: retrieval 22.4k vs 25.9k,
+          then 28.6k vs 19.8k. Repeats of a failed visible score: retrieval 11 vs 5, then 11 vs 21. Retrieval agents
+          opened 3-4 of the allowed 4 notes in 34 of 46 attempts measured, 79% of them among the top 4 attempts and 21%
+          worse attempts or dead ends. A diff against the best attempt would have cut opened-note text only to 83%:
+          agents rewrite whole programs, so 44 diffs were longer than the program. The model reaches 1.4 to 2.6 excess
+          bins from 81.4, so this task is near its ceiling for gpt-6.2-sol. C08: not shown on 2 repeats.
+        support_level: weak

@@ -272,6 +272,16 @@ class DeadEnds(unittest.TestCase):
         self.assertEqual(read, [5, 1])
         self.assertEqual(evolve.parse_plan("no lines", {1}, 4), ("", []))
 
+    def test_diff_note_is_shorter_than_the_program(self):
+        body = "".join(f"    x{i} = {i}\n" for i in range(40))
+        best = {"index": 5, "visible": 79.0, "idea": "base", "code": f"def priority(item, bins):\n{body}    return bins\n"}
+        other = {"index": 3, "visible": 85.0, "idea": "tweak", "code": best["code"].replace("x7 = 7", "x7 = 70")}
+        n = evolve.diff_note(other, best)
+        self.assertIn("diff against the best attempt #5", n)
+        self.assertIn("+    x7 = 70", n)
+        self.assertNotIn("x30 = 30", n)
+        self.assertIn("x30 = 30", evolve.diff_note(best, best))  # the best itself in full
+
     def test_similar_ranks_by_shared_rare_words(self):
         archive = [{"index": i, "idea": idea} for i, idea in enumerate(
             ["best fit on the room", "penalize tiny leftover gaps", "worst fit on the room", "tiny gaps again"])]

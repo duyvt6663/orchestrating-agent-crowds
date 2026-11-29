@@ -18,5 +18,6 @@
  "N17": "DeepSeek's harness came with a shell and the web, so in E02 it had tools the Claude reviewers did not. Both are now switched off by overlay; without tools it is slow on E01 (8 minutes a call).",
  "N18": "Rerun of the subtle-error review round with every reviewer tool-free: DeepSeek did as well without tools, and gpt-6.2-astra through the API caught all 17 planted errors, like Codex, for $1.49.",
  "N19": "The owner proposed keeping attempts as notes, with an index in the prompt and full notes on request, so context stays small; E04 tests it against pasting dead ends.",
- "N20": "The OpenAI model tunes its programs to the task's exact distribution; they crash on the shifted check, so the harness now scores the holdout and the shift separately."
+ "N20": "The OpenAI model tunes its programs to the task's exact distribution; they crash on the shifted check, so the harness now scores the holdout and the shift separately.",
+ "N21": "Retrieval on request did not save context: agents open nearly every note allowed, mostly the winners, and whole programs are the cost. Stopped at 2 repeats on cost."
 }
