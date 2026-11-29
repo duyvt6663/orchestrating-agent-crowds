@@ -11,7 +11,7 @@ shown attempts lists the ids it USED and AVOIDED; `--credit <logs>` turns those 
 answer's priority.py runs in Docker with no network, and is scored twice: on the visible check the agents optimise
 (`.lush/verifier/check.sh`, the Run it contract) and on a hidden holdout no agent ever sees (claim C02).
 
-    python3 harness/evolve.py --budget 50 --model haiku --log runs/<date>-e01-binpack.jsonl --run s1
+    python3 harness/evolve.py --budget 50 --log runs/<date>-e01-binpack.jsonl --run s1
     python3 harness/evolve.py --report runs/<date>-e01-binpack.jsonl
 
 The hidden holdout is drawn from a seed in the task's git-ignored `hidden.seed` (made at random on first use), so the
@@ -52,6 +52,11 @@ OUTPUT_CAP = 16_000  # CLAUDE_CODE_MAX_OUTPUT_TOKENS per call: two E01 calls ran
 DEFAULT_AGENT = (f"env -u ANTHROPIC_API_KEY CLAUDE_CODE_MAX_OUTPUT_TOKENS={OUTPUT_CAP} claude -p "
                  "--setting-sources project --tools '' --strict-mcp-config --disable-slash-commands "
                  "--no-session-persistence --output-format json --model {model}")  # fmt: skip
+# The default: DeepSeek, billed per token on the DeepSeek key, not the Claude subscription. Its harness has a bash tool,
+# so every tool is switched off (dsh-no-tools.patch.yml) and it runs read-only in an empty folder; candidate code
+# runs only in the Docker sandbox.
+DEEPSEEK_AGENT = (f"env DSH_PERMISSION_MODE=read-only dsh --profile headless "
+                  f"--patch {Path(__file__).resolve().parent / 'dsh-no-tools.patch.yml'} --json -")
 IMAGE = "python:3.12-slim"
 SANDBOX = ["--network", "none", "--memory", "512m", "--memory-swap", "512m", "--cpus", "1", "--pids-limit", "64",
            "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--user", "65534:65534",
@@ -305,6 +310,22 @@ def ask(agent: str, prompt: str, timeout: int) -> tuple[str, float, dict | None]
                               cwd=cwd)  # fmt: skip
     seconds = time.monotonic() - started
     answer, tokens = done.stdout, None
+    events = []
+    for line in done.stdout.splitlines():  # dsh --json: one event per line, usage on each step_end
+        try:
+            e = json.loads(line)
+        except ValueError:
+            events = []
+            break
+        if isinstance(e, dict) and "type" in e:
+            events.append(e)
+    if events and any(e["type"] == "final" for e in events):
+        answer = "".join(e.get("text", "") for e in events if e["type"] == "final")
+        us = [e["usage"] for e in events if isinstance(e.get("usage"), dict)]
+        tokens = {"input": sum(int(u.get("inputTokens") or 0) + int(u.get("cacheReadTokens") or 0)
+                               + int(u.get("cacheWriteTokens") or 0) for u in us),
+                  "output": sum(int(u.get("outputTokens") or 0) for u in us)}
+        return answer, seconds, tokens
     try:
         env = json.loads(done.stdout)
     except ValueError:
@@ -567,11 +588,12 @@ def main() -> None:
     p.add_argument("--budget", type=int, default=2, help="agent calls per arm")
     p.add_argument("--k", type=int, default=4, help="attempts the archive prompt shows")
     p.add_argument("--dead", type=int, default=4, help="dead-end notes the deadends prompt adds")
-    p.add_argument("--agent", default=DEFAULT_AGENT, help="reads the prompt on stdin; {model} is filled from --model")
-    p.add_argument("--model", default="haiku", help="haiku by default; a costly model needs --approve-costly")
+    p.add_argument("--agent", default=None, help="reads the prompt on stdin; {model} is filled from --model "
+                   "(default: DeepSeek for --model deepseek, else Claude Code with that model)")
+    p.add_argument("--model", default="deepseek", help="deepseek by default; sonnet/opus/fable need --approve-costly")
     p.add_argument("--approve-costly", action="store_true", help="allow more than 20 Sonnet/Opus/Fable calls")
     p.add_argument("--run", default="", help="a label for this repetition (seed) in the log")
-    p.add_argument("--agent-timeout", type=int, default=300)
+    p.add_argument("--agent-timeout", type=int, default=None)
     p.add_argument("--timeout", type=int, default=30, help="seconds for the visible run (TASK.md says 30)")
     p.add_argument("--hidden-timeout", type=int, default=900, help="seconds for the hidden run (20x the items)")
     p.add_argument("--log", type=Path)
@@ -590,6 +612,10 @@ def main() -> None:
     arms = [a.strip() for a in args.arms.split(",") if a.strip()]
     if not arms or any(a not in ARMS for a in arms):
         p.error(f"--arms takes {', '.join(ARMS)}")
+    if args.agent is None:
+        args.agent = DEEPSEEK_AGENT if args.model == "deepseek" else DEFAULT_AGENT
+    if args.agent_timeout is None:  # deepseek-flash reasons at length: ~8 min and ~78k output tokens a call (N17)
+        args.agent_timeout = 900 if args.model == "deepseek" else 300
     model = budget.costly_model(args.agent.replace("{model}", args.model))
     budget.gate({model: len(arms) * args.budget} if model else {}, args.approve_costly)
     args.task = args.task.resolve()

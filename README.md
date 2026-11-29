@@ -62,16 +62,17 @@ copies with swapped arXiv ids), `run` asks a panel of reviewers from several pro
 `score` compares single reviewers, majority, confidence weighting, Dawid-Skene and surprisingly popular, with error
 correlation and a colluder sweep. The set and reviews stay under `runs/` (git-ignored).
 
-Convention: when Codex is out of credit, review with DeepSeek in its place (`run --no-codex`, each Codex slot becomes
-a `deepseek-for-codex-…` reviewer) rather than waiting; report the changed provider mix with the results.
+Convention: Codex reviews spend the ChatGPT plan, so by default each Codex slot runs a DeepSeek reviewer
+(`deepseek-for-codex-…`); `--with-codex` keeps Codex. Report the provider mix with the results.
 
 Tests: `python3 -m unittest discover -s harness/tests`.
 
 ## Cost
 
 Claude agents run on the owner's Claude subscription (`claude -p`, with `ANTHROPIC_API_KEY` stripped), so every call
-spends the plan's weekly limit; DeepSeek agents bill the DeepSeek key, Codex the ChatGPT plan. Bulk runs default to
-Haiku. Any run with more than 20 Sonnet, Opus or Fable calls stops with a call count and token estimate
+spends the plan's weekly limit; Codex spends the ChatGPT plan, which a few dozen calls drain. DeepSeek bills its own
+key per token and is cheap, so every harness defaults to DeepSeek (run read-only: its harness has a bash tool). A run
+with more than 20 Sonnet, Opus or Fable calls, or more than 5 Codex calls, stops with a call count and estimate
 (`harness/budget.py`) unless given `--approve-costly`; check `/usage` first. Measured: about 4.6k input and 1.4k output
 tokens per Sonnet call on E01/E03.
 

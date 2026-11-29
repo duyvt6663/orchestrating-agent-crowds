@@ -197,4 +197,17 @@ tree:
           FunSearch, but agents still recall published methods (Sum-of-Squares by name, best in both d5 arms; one
           garbled FunSearch recall). C07: not shown; C01 again supported.
         support_level: weak
+      - id: N17
+        type: observation
+        title: "DeepSeek's harness gives it a shell and the web unless switched off"
+        provenance: ai-executed
+        timestamp: "2026-11-29T19:30"
+        description: >
+          Switching the harness defaults to DeepSeek (owner's request, to spare the Claude and ChatGPT plans) showed
+          that dsh headless has bash, file and web tools by default. On an E01 prompt it ran its own Python bin-packing
+          simulator on the host 23 times in 7 minutes. So DeepSeek reviewers in E02 rounds 1-4 had tools the Claude
+          reviewers lacked: the abstracts-only rounds were not tool-free for DeepSeek, and its ~100 s reviews may
+          include web reads. Fixed with patch overlays (harness/dsh-no-tools.patch.yml, dsh-web-only.patch.yml),
+          verified (asked to run ls, it answers NO_TOOLS). Tool-free, deepseek-flash still reasons at length on E01:
+          one call took 8 minutes and 78k output tokens, then returned a valid program.
 

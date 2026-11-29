@@ -14,5 +14,6 @@
  "N13": "With the matching passages put in front of them, Claude reviewers still missed most errors. The gap is diligence, not access; Dawid-Skene beat majority at equal false alarms.",
  "N14": "On FunSearch's Weibull setting, where best fit leaves room, the archive arm won 4 of 5 repeats by large margins. One best program was FunSearch's heuristic recalled from memory.",
  "N15": "The owner asked whether dead ends deserve credit. The answer chosen: test whether showing them helps (C07, E03) and credit an attempt only when later attempts report using or avoiding it.",
- "N16": "Showing dead ends did not clearly beat showing only the best attempts (3 of 5 repeats). Both beat blind. Dead ends earned about a third of the credit, but agents cite something every time, so the citation signal needs work."
+ "N16": "Showing dead ends did not clearly beat showing only the best attempts (3 of 5 repeats). Both beat blind. Dead ends earned about a third of the credit, but agents cite something every time, so the citation signal needs work.",
+ "N17": "DeepSeek's harness came with a shell and the web, so in E02 it had tools the Claude reviewers did not. Both are now switched off by overlay; without tools it is slow on E01 (8 minutes a call)."
 }

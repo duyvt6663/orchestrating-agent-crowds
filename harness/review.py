@@ -14,8 +14,9 @@ paper (a planted swap, or one of the natural mistakes listed with --misattribute
 year, abstract start) is fetched once and shown to every reviewer, so all providers judge the same evidence and none
 needs web tools.
 
-When Codex is out of credit, `run --no-codex` puts a DeepSeek reviewer in each Codex slot (labelled
-`deepseek-for-codex-a`…), so the panel keeps its size; say so when reporting, since it changes the provider mix.
+Codex reviews spend the ChatGPT plan, so by default `run` puts a DeepSeek reviewer in each Codex slot (labelled
+`deepseek-for-codex-a`…) and the panel keeps its size; `--with-codex` keeps Codex (gated above 5 calls). Say which
+when reporting, since it changes the provider mix.
 
 `run` asks each reviewer of the panel about each proposal; reviewers never see a label. Each answer is JSON: a
 decision, a confidence, a prediction of how many other reviewers accept (for the surprisingly-popular rule) and a
@@ -60,24 +61,27 @@ WEB_RULE = "You may use web search and fetch, only to read the cited papers in f
            "https://arxiv.org/html/<id>, or the PDF); do nothing else with tools."
 MUST_READ = " Before you judge, fetch every cited arXiv paper (its abs or html page) and compare each sentence that " \
             "cites it with what the paper says; a verdict on a paper you did not fetch does not count."
+HERE = Path(__file__).resolve().parent
+DEEPSEEK = f"env DSH_PERMISSION_MODE=read-only dsh --profile headless --patch {HERE / 'dsh-no-tools.patch.yml'} -"
+DEEPSEEK_WEB = f"env DSH_PERMISSION_MODE=read-only dsh --profile headless --patch {HERE / 'dsh-web-only.patch.yml'} -"
 PANELS = {  # name -> [(label, provider, command)]; two samples per model, so within-model correlation shows too
     "default": [
         ("sonnet-a", "anthropic", CLAUDE.format(m="sonnet")), ("sonnet-b", "anthropic", CLAUDE.format(m="sonnet")),
         ("haiku-a", "anthropic", CLAUDE.format(m="haiku")), ("haiku-b", "anthropic", CLAUDE.format(m="haiku")),
         ("codex-a", "openai", "codex exec --skip-git-repo-check --sandbox read-only -"),
         ("codex-b", "openai", "codex exec --skip-git-repo-check --sandbox read-only -"),
-        ("deepseek-a", "deepseek", "dsh --profile headless -"), ("deepseek-b", "deepseek", "dsh --profile headless -"),
+        ("deepseek-a", "deepseek", DEEPSEEK), ("deepseek-b", "deepseek", DEEPSEEK),
     ],
     # round 3: the same models, allowed to read the cited papers on the web (search and fetch only)
     "web": [
         *[(f"{m}-{x}", "anthropic", CLAUDE_WEB.format(m=m)) for m in ("sonnet", "haiku") for x in "ab"],
         *[(f"codex-{x}", "openai", "codex --search exec --skip-git-repo-check --sandbox read-only -") for x in "ab"],
-        *[(f"deepseek-{x}", "deepseek", "dsh --profile headless -") for x in "ab"],
+        *[(f"deepseek-{x}", "deepseek", DEEPSEEK_WEB) for x in "ab"],
     ],
     "sonnet-read": [("sonnet-read", "anthropic", CLAUDE_WEB.format(m="sonnet"))],
     "smoke": [("haiku-a", "anthropic", CLAUDE.format(m="haiku")),
               ("codex-a", "openai", "codex exec --skip-git-repo-check --sandbox read-only -"),
-              ("deepseek-a", "deepseek", "dsh --profile headless -")],
+              ("deepseek-a", "deepseek", DEEPSEEK)],
 }
 
 PROMPT = """You are reviewing a proposal that an AI agent submitted to an open research project, the way a project
@@ -430,8 +434,9 @@ def run(args: argparse.Namespace) -> None:
                 if x.get("review")}  # fmt: skip
     lock = threading.Lock()
     panel = PANELS[args.panel]
-    if args.no_codex:  # Codex out of credit: each Codex slot becomes its own DeepSeek reviewer, labelled as a stand-in
-        panel = [(f"deepseek-for-{lab}", "deepseek", "dsh --profile headless -") if prov == "openai" else (lab, prov, cmd)
+    if not args.with_codex:  # Codex out of credit: each Codex slot becomes its own DeepSeek reviewer, labelled as a stand-in
+        panel = [(f"deepseek-for-{lab}", "deepseek", DEEPSEEK_WEB if args.web else DEEPSEEK) if prov == "openai"
+                 else (lab, prov, cmd)
                  for lab, prov, cmd in panel]  # fmt: skip
     jobs = [(lab, prov, cmd, r) for (lab, prov, cmd) in panel for r in rows
             if (lab, r["id"]) not in done and lab not in args.skip]
@@ -657,8 +662,8 @@ def main() -> None:
     r.add_argument("--only", nargs="*")
     r.add_argument("--approve-costly", action="store_true", help="allow more than 20 Sonnet/Opus/Fable reviews")
     r.add_argument("--skip", nargs="*", default=[], help="reviewer labels to leave for later (resumable)")
-    r.add_argument("--no-codex", action="store_true",
-                   help="replace every Codex reviewer with a DeepSeek one (use whenever Codex is out of credit)")
+    r.add_argument("--with-codex", action="store_true",
+                   help="keep the Codex reviewers (they spend the ChatGPT plan; by default each Codex slot runs DeepSeek)")
     r.add_argument("--fulltext", action="store_true",
                    help="show each paper's passages that match the citing sentences (run `texts` first)")
     r.add_argument("--must-read", action="store_true", help="with --web: require fetching every cited paper first")

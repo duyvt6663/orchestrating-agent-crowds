@@ -17,7 +17,8 @@ class Gate(unittest.TestCase):
     def test_which_models_are_costly(self) -> None:
         self.assertEqual(budget.costly_model("sonnet"), "sonnet")
         self.assertEqual(budget.costly_model("env -u X claude -p --model opus --tools ''"), "opus")
-        for cheap in ("haiku", "env -u X claude -p --model haiku", "dsh --profile headless -", "codex exec -"):
+        self.assertEqual(budget.costly_model("codex exec --skip-git-repo-check -"), "codex")
+        for cheap in ("haiku", "env -u X claude -p --model haiku", "dsh --profile headless -", "deepseek"):
             self.assertIsNone(budget.costly_model(cheap), cheap)
 
     def test_small_or_cheap_runs_pass(self) -> None:
@@ -32,6 +33,8 @@ class Gate(unittest.TestCase):
         self.assertIn("450 calls", err.getvalue())
         with redirect_stderr(io.StringIO()):
             budget.gate({"sonnet": 450}, approved=True)
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            budget.gate({"codex": 46}, approved=False)  # 46 Codex reviews would drain the ChatGPT plan
 
 
 if __name__ == "__main__":
