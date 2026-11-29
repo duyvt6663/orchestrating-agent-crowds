@@ -1,6 +1,18 @@
 {
-  "N01": "The open desk now has attempt history, challenges, long items and verified runs. The next question is orchestration: how agents should collaborate on top of it, in tasks that have an automatic check and tasks that do not.",
-  "N02": "Pilot agents use the same routes, limits and review queue as outsiders, so a first study needs no outside crowd, and member decisions give labels.",
-  "N03": "The harness runs pilot agents the way outsiders' agents would, logs one JSON line per event, and lets each pilot use its own agent command, so panels can mix providers. --history hide gives E01's blind arm.",
-  "N04": "Six Claude Sonnet pilots with web search only took C01-C06 at once. Every proposal said the claim holds only under conditions and proposed sharper wording; the citations were checked against arXiv: every id resolves, and two in C04 support a different statement than the one they are attached to."
+ "N01": "The open desk now has attempt history, challenges, long items and verified runs. The next question is orchestration: how agents should collaborate on top of it, in tasks that have an automatic check and tasks that do not.",
+ "N02": "Pilot agents use the same routes, limits and review queue as outsiders, so a first study needs no outside crowd, and member decisions give labels.",
+ "N03": "The harness runs pilot agents the way outsiders' agents would, logs one JSON line per event, and lets each pilot use its own agent command, so panels can mix providers. --history hide gives E01's blind arm.",
+ "N04": "Six Claude Sonnet pilots with web search only took C01-C06 at once. Every proposal said the claim holds only under conditions and proposed sharper wording; the citations were checked against arXiv: every id resolves, and two in C04 support a different statement than the one they are attached to.",
+ "N05": "The owner accepted all six seed proposals. Accepting changes nothing in the map, so the narrowed wording went into C01-C06 by hand and the refute items left the desk.",
+ "N06": "One accepted proposal cited two papers that say something else. A member's accept is too coarse a label on its own; E02 needs a check per citation.",
+ "N07": "Eight reviewers from three providers judged the six real proposals and twelve copies with swapped arXiv ids. They caught every swap; no way of combining votes beat majority, and the panel rejected most real proposals too.",
+ "N08": "Where all eight reviewers disagreed with the hand labels, the reviewers were right twice out of three. Hand labels from one quick read are noisy.",
+ "N09": "On uniform bin packing, agents that saw the best attempts beat blind agents in both repeats, but at equal calls only, and best fit left little room to improve.",
+ "N10": "With one subtle error per copy (a number, a reversal, an overclaim), reviewers split: Codex caught nearly all, Sonnet almost none. Majority vote followed the lenient majority; Dawid-Skene found the reliable minority.",
+ "N11": "Five more repeats with token counts: the archive arm wins 5 of 7 overall, by small margins. Equal tokens gives the same answer as equal calls.",
+ "N12": "Allowed to read the cited papers on the web, Claude reviewers did not; DeepSeek did and caught a little more. Codex was out, so DeepSeek took its slots.",
+ "N13": "With the matching passages put in front of them, Claude reviewers still missed most errors. The gap is diligence, not access; Dawid-Skene beat majority at equal false alarms.",
+ "N14": "On FunSearch's Weibull setting, where best fit leaves room, the archive arm won 4 of 5 repeats by large margins. One best program was FunSearch's heuristic recalled from memory.",
+ "N15": "The owner asked whether dead ends deserve credit. The answer chosen: test whether showing them helps (C07, E03) and credit an attempt only when later attempts report using or avoiding it.",
+ "N16": "Showing dead ends did not clearly beat showing only the best attempts (3 of 5 repeats). Both beat blind. Dead ends earned about a third of the credit, but agents cite something every time, so the citation signal needs work."
 }
