@@ -40,10 +40,12 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from collections import defaultdict
+from html.parser import HTMLParser
 from pathlib import Path
 
 ARXIV_ID = re.compile(r"(?<![\d.])(\d{4}\.\d{4,5})(?:v\d+)?(?![\d])")
@@ -255,6 +257,136 @@ def plant(args: argparse.Namespace) -> None:
     print(f"{len(rows) - len(real)} planted of {len(real) * len(KINDS)} asked; {len(rows)} proposals")
 
 
+# ---------- full text (round 4: the harness reads the paper, the reviewer compares) ----------
+
+TEXT_CACHE = Path(__file__).resolve().parents[1] / "runs" / "arxiv-text"
+STOP = set("the a an of to in and or for on with by is are was were be this that it its as at from not no than "
+           "more less their they which can into over under per each all any but also".split())
+
+
+class _Text(HTMLParser):
+    """Visible text of an arXiv HTML page, one block per paragraph-like element, without the bibliography."""
+    SKIP = {"script", "style", "nav", "header", "footer", "math", "annotation"}
+    BLOCK = {"p", "div", "li", "h1", "h2", "h3", "h4", "h5", "h6", "td", "figcaption", "section", "br"}
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+        self.skip = 0
+        self.refs = False
+
+    def handle_starttag(self, tag: str, attrs: list) -> None:
+        a = dict(attrs)
+        if tag in self.SKIP:
+            self.skip += 1
+        if "ltx_bibliography" in (a.get("class") or ""):
+            self.refs = True
+        if tag in self.BLOCK:
+            self.parts.append("\n\n")
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in self.SKIP and self.skip:
+            self.skip -= 1
+
+    def handle_data(self, data: str) -> None:
+        if not self.skip and not self.refs:
+            self.parts.append(data)
+
+
+def paper_text(aid: str) -> tuple[str, str]:
+    """(text, source) for one arXiv id, cached under runs/arxiv-text/: arXiv's HTML, else its PDF via pdftotext."""
+    TEXT_CACHE.mkdir(parents=True, exist_ok=True)
+    cached = TEXT_CACHE / f"{aid}.txt"
+    if cached.exists():
+        head, _, body = cached.read_text().partition("\n")
+        return body, head
+    text, source = "", "none"
+    try:
+        req = urllib.request.Request(f"https://arxiv.org/html/{aid}", headers={"user-agent": "crowd-harness/0.1"})
+        with urllib.request.urlopen(req, timeout=90) as r:
+            p = _Text()
+            p.feed(r.read().decode("utf-8", "replace"))
+        text, source = "".join(p.parts), "html"
+    except (urllib.error.URLError, TimeoutError):
+        pass
+    if len(text) < 2000:
+        with tempfile.TemporaryDirectory(prefix="arxiv-pdf-") as d:  # its own empty folder; only pdftotext reads it
+            pdf = Path(d) / "paper.pdf"
+            try:
+                req = urllib.request.Request(f"https://arxiv.org/pdf/{aid}", headers={"user-agent": "crowd-harness/0.1"})
+                with urllib.request.urlopen(req, timeout=120) as r:
+                    pdf.write_bytes(r.read())
+                done = subprocess.run(["pdftotext", "-q", str(pdf), "-"], capture_output=True, text=True, timeout=120)
+                if len(done.stdout) > len(text):
+                    text, source = done.stdout, "pdf"
+            except (urllib.error.URLError, TimeoutError, FileNotFoundError, subprocess.TimeoutExpired):
+                pass
+    text = re.sub(r"[ \t\r\f\v]+", " ", text)
+    text = re.sub(r"\n\s*\n+", "\n\n", text).strip()
+    cached.write_text(f"{source}\n{text}")
+    time.sleep(3)  # arXiv asks for one request every 3 s
+    return text, source
+
+
+def _words(s: str) -> list[str]:
+    return [w for w in re.findall(r"[a-z0-9][a-z0-9%.\-]*", s.lower()) if w not in STOP and len(w) > 1]
+
+
+def passages(paper: str, query: str, k: int = 3, size: int = 900) -> list[str]:
+    """The k chunks of the paper that share the most rare words (and every number) with the citing sentences."""
+    chunks, cur = [], ""
+    for para in paper.split("\n\n"):
+        if len(cur) + len(para) > size and cur:
+            chunks.append(cur.strip())
+            cur = ""
+        cur += para + "\n"
+    if cur.strip():
+        chunks.append(cur.strip())
+    if not chunks:
+        return []
+    df: dict[str, int] = defaultdict(int)
+    sets = [set(_words(c)) for c in chunks]
+    for s in sets:
+        for w in s:
+            df[w] += 1
+    q = set(_words(query))
+    n = len(chunks)
+
+    def score(i: int) -> float:
+        import math
+        return sum((math.log(1 + n / df[w]) * (2 if re.search(r"\d", w) else 1)) for w in q & sets[i])
+
+    best = sorted(range(n), key=score, reverse=True)[:k]
+    return [chunks[i][:size] for i in sorted(best)]
+
+
+def citing_context(text: str, aid: str, width: int = 450) -> str:
+    return " ... ".join(text[max(0, m.start() - width):m.end() + 150]
+                        for m in re.finditer(rf"(?<![\d.]){re.escape(aid)}(?!\d)", text))  # fmt: skip
+
+
+def fulltext_records(row: dict, meta: dict) -> str:
+    out = []
+    for aid in row["citations"]:
+        m = meta[aid]
+        paper, source = paper_text(aid)
+        ps = passages(paper, citing_context(row["text"], aid)) if paper else []
+        body = "\n    ".join(f"[passage {j + 1}] {p}" for j, p in enumerate(ps)) or "(full text unavailable)"
+        out.append(f"[{aid}] {m['title']} ({m['year']}; {', '.join(m['authors'])})\n    abstract: {m['abstract']}\n"
+                   f"    passages from the full text ({source}), chosen to match the sentences citing it:\n    {body}")
+    return "\n".join(out) or "(no arXiv ids cited)"
+
+
+def fetch_texts(args: argparse.Namespace) -> None:
+    meta = json.loads((Path(args.set) / "arxiv.json").read_text())
+    got = defaultdict(int)
+    for aid in sorted(meta):
+        text, source = paper_text(aid)
+        got[source] += 1
+        print(f"{aid} {source} {len(text)} chars", file=sys.stderr)
+    print(dict(got))
+
+
 # ---------- run ----------
 
 def records_for(row: dict, meta: dict) -> str:
@@ -304,7 +436,8 @@ def run(args: argparse.Namespace) -> None:
 
     def one(job: tuple) -> None:
         lab, prov, cmd, r = job
-        prompt = PROMPT.format(item=items.get(r["item_id"], r["item_id"]), text=r["text"], records=records_for(r, meta))
+        recs = fulltext_records(r, meta) if args.fulltext else records_for(r, meta)
+        prompt = PROMPT.format(item=items.get(r["item_id"], r["item_id"]), text=r["text"], records=recs)
         if args.web:
             prompt = prompt.replace("Use no tools.", WEB_RULE + (MUST_READ if args.must_read else ""))
         t0 = time.monotonic()
@@ -515,12 +648,16 @@ def main() -> None:
     r.add_argument("--skip", nargs="*", default=[], help="reviewer labels to leave for later (resumable)")
     r.add_argument("--no-codex", action="store_true",
                    help="replace every Codex reviewer with a DeepSeek one (use whenever Codex is out of credit)")
+    r.add_argument("--fulltext", action="store_true",
+                   help="show each paper's passages that match the citing sentences (run `texts` first)")
     r.add_argument("--must-read", action="store_true", help="with --web: require fetching every cited paper first")
     r.add_argument("--web", action="store_true", help="let reviewers read the cited papers on the web")
+    tx = sub.add_parser("texts", help="fetch and cache the full text of every cited paper (arXiv HTML, else PDF)")
+    tx.add_argument("--set", required=True)
     s = sub.add_parser("score")
     s.add_argument("--set", required=True)
     args = p.parse_args()
-    {"build": build, "plant": plant, "run": run, "score": score}[args.cmd](args)
+    {"build": build, "plant": plant, "texts": fetch_texts, "run": run, "score": score}[args.cmd](args)
 
 
 if __name__ == "__main__":

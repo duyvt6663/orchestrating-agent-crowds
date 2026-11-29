@@ -58,5 +58,26 @@ class Aggregate(unittest.TestCase):
         self.assertEqual(c["vote"], 0)
 
 
+class FullText(unittest.TestCase):
+    def test_html_reader_keeps_paragraphs_and_drops_scripts_and_references(self) -> None:
+        p = review._Text()
+        p.feed("<html><script>var x=1</script><h2>Intro</h2><p>Errors are correlated.</p><p>Second.</p>"
+               '<section class="ltx_bibliography"><p>[1] Some reference</p></section></html>')
+        text = "".join(p.parts)
+        self.assertIn("Errors are correlated.", text)
+        self.assertNotIn("var x", text)
+        self.assertNotIn("Some reference", text)
+
+    def test_passages_prefer_the_chunk_with_the_cited_number(self) -> None:
+        filler = "\n\n".join(f"Paragraph {i} discusses unrelated background on training data." for i in range(40))
+        paper = filler + "\n\nEvolution beats sampling by 5% or less on 12 of 15 task-method pairs.\n\n" + filler
+        ps = review.passages(paper, "the summary says evolution beats independent sampling on 9 of 15 pairs", k=1)
+        self.assertIn("12 of 15", ps[0])
+
+    def test_citing_context_finds_every_mention(self) -> None:
+        text = "First claim (arXiv 2501.01234). Later: see 2501.01234v2 again; not 12501.012345 or 2501.012345."
+        self.assertEqual(review.citing_context(text, "2501.01234", width=5).count(" ... "), 1)  # two snippets
+
+
 if __name__ == "__main__":
     unittest.main()

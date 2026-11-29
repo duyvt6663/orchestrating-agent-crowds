@@ -140,4 +140,18 @@ tree:
           Also found: the Claude reviewer and crowd commands exposed more tools than intended; both now use exact
           --tools lists.
         support_level: weak
+      - id: N13
+        type: experiment
+        title: "E02 round 4: reviewers get matching passages from each cited paper's full text"
+        provenance: ai-executed
+        timestamp: "2026-11-29T15:30"
+        result: >
+          review.py texts fetched all 37 cited papers (36 arXiv HTML, 1 PDF); each citation came with the 3 passages
+          that best match its citing sentences (the contradicting fact was in them for 5 of 6 probed plants). Same
+          panel as round 3 (Anthropic 4, DeepSeek 4 for Codex), no web, 184 reviews, none unparsed. Caught of 17
+          (false alarms of 36): Sonnet 4 and 5 (1, 2), Haiku 4 and 5, DeepSeek 9, 11, 12, 11 (3-5); majority 7 (3),
+          Dawid-Skene 10 (3), so here weighting catches more at equal false alarms. Evidence in the prompt barely
+          moved Claude (3 to 4-5; about 7 s a review): the bottleneck is diligence, not access to the paper.
+          Error correlation 0.71 within a provider, 0.54 across.
+        support_level: weak
 
