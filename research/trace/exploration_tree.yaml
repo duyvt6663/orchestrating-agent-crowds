@@ -80,4 +80,32 @@ tree:
           for its invented title; its content does match the paper. Labels were corrected before scoring. So the
           member's accept and a quick hand check are both noisy labels; E02 needs harder planted errors (a wrong
           number, a reversed finding) and labels from two independent checks.
+      - id: N09
+        type: experiment
+        title: "E01 first run: archive vs blind, 20 Sonnet attempts per arm, two repeats, online bin packing"
+        provenance: ai-executed
+        timestamp: "2026-11-29T13:00"
+        result: >
+          harness/evolve.py; baseline best fit scores 10.20 visible, 10.28 hidden (mean excess bins, lower is
+          better). Archive arm best: 7.40 visible / 7.54 hidden (r1), 9.80 / 9.38 (r2); 16 and 10 of 20 attempts
+          beat the baseline. Blind arm: 0 of 40 attempts beat the baseline on the visible check (median 11.4). C01
+          supported at equal calls in 2 of 2 repeats, but not yet at equal tokens (archive prompts are longer; tokens
+          not logged). C02: no overfitting at 20 attempts (gap +0.14 and -0.42; visible and hidden rank attempts
+          with Spearman 0.89), though the 5-instance visible check passed over blind r2's best hidden program.
+        support_level: weak
+      - id: N10
+        type: experiment
+        title: "E02 round 2: subtle planted errors (number, reversal, overclaim) on the accepted proposals"
+        provenance: ai-executed
+        timestamp: "2026-11-29T13:30"
+        result: >
+          Opus (on no panel) planted one checkable error per copy; 17 kept after a hand check against the abstracts
+          the reviewers see. Same 8 reviewers, 182 reviews, 2 unparsed. The altered citation was flagged by Codex
+          17 and 15 of 17, DeepSeek 10 and 9, Haiku 6 and 4, Sonnet 3 and 3 (Sonnet, best on swapped ids, is worst
+          here, with no false alarms). Majority vote catches 6 of 17, Dawid-Skene 13 of 17 (false alarms on correct
+          citations: 1 vs 5 of 36), so label-free weighting finds the reliable minority (C04 partly supported on
+          recall, not on accuracy). Error correlation 0.71 within a provider, 0.31 across (C05 supported on this
+          set). With half the panel colluding, Dawid-Skene still flags 73% of wrong citations; majority 0%.
+          Proposal-level verdicts are uninformative: the panel rejects nearly everything, real proposals included.
+        support_level: weak
 
