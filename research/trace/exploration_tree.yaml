@@ -154,4 +154,20 @@ tree:
           moved Claude (3 to 4-5; about 7 s a review): the bottleneck is diligence, not access to the paper.
           Error correlation 0.71 within a provider, 0.54 across.
         support_level: weak
+      - id: N14
+        type: experiment
+        title: "E01 with headroom: FunSearch's Weibull 5k setting, 30 Sonnet attempts per arm, five repeats"
+        provenance: ai-executed
+        timestamp: "2026-11-29T15:45"
+        result: >
+          tasks/binpack-weibull uses FunSearch's rule (a new bin may open even when one fits), under which their
+          numbers reproduce (best fit 3.95% over L1, their heuristic 0.70%). Best fit: 81.40 visible, 83.13 hidden
+          excess bins. Archive best hidden per repeat: 82.70, 13.78, 83.17, 38.50, 14.78; blind: 83.12, 75.22,
+          83.12, 83.12, 83.12. Archive wins 4 of 5 at equal calls (mean +35.0 bins), 3 of 5 at equal tokens (+21.3;
+          w5's win came after blind's token total). Attempts beating best fit on the visible check: archive 50 of
+          150, blind 1 of 150. C01 supported here, on three large wins. Caveats: TASK.md names FunSearch and w5's
+          best is FunSearch's published heuristic recalled from memory (contamination; drop the name next round);
+          two blind calls ran away (~128k output tokens, no code). C02 shows as distribution shift, not a visible
+          to hidden gap: the two best programs score 20.4 and 25.0 on the uniform set, twice best fit's 10.4.
+        support_level: moderate
 

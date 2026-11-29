@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """E01 offline: a shared archive of the best checked attempts against independent attempts, at an equal number of calls.
 
-Each arm spends --budget agent calls on one task (tasks/binpack by default). The `archive` arm's prompt shows the top
+Each arm spends --budget agent calls on one task folder (--task: tasks/binpack by default, or tasks/binpack-weibull,
+FunSearch's Weibull 5k setting). The task's task.json names its visible and hidden plans and which hidden family is the
+headline holdout and which the shifted one. The `archive` arm's prompt shows the top
 --k attempts so far, code and visible score; the `blind` arm's shows the task only (Gideoni et al.'s random-sampling
 baseline). Every answer's priority.py runs in Docker with no network, and is scored twice: on the visible check the
 agents optimise (`.lush/verifier/check.sh`, the Run it contract) and on a hidden holdout no agent ever sees (claim C02).
@@ -47,7 +49,7 @@ SANDBOX = ["--network", "none", "--memory", "512m", "--memory-swap", "512m", "--
            "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--user", "65534:65534",
            "--tmpfs", "/tmp:rw,size=16m,mode=1777", "--tmpfs", "/work/out:rw,size=64m,mode=1777",
            "-e", "PYTHONDONTWRITEBYTECODE=1", "-e", "HOME=/tmp", "-w", "/work"]  # fmt: skip
-TASK_FILES = ("binpack.py", "pack.py", "run.sh")  # what a container sees, with the candidate's priority.py
+TASK_FILES = ("binpack.py", "task.json", "pack.py", "run.sh")  # what a container sees, with the candidate's priority.py
 MARK = "=====EVOLVE-RESULT====="
 CODE_MAX = 30_000
 
@@ -181,7 +183,7 @@ def evaluate(task: Path, core, hidden: list[dict], code: str | None, timeout: in
         if herror is not None:
             row["error"] = f"hidden {herror}"  # the visible score stands; the hidden failure is logged
         else:
-            row["hidden"], row["hidden_shift"] = scores.get("u500"), scores.get("weibull")
+            row["hidden"], row["hidden_shift"] = scores.get(core.HEADLINE), scores.get(core.SHIFT)
     return row
 
 
@@ -272,8 +274,9 @@ def report(path: Path) -> None:
             baselines[r.get("run", "")] = r
         else:
             groups.setdefault((r.get("run", ""), r["arm"]), []).append(r)
-    print("score = mean excess bins over the L1 bound, lower is better; hidden = holdout u500, shift = holdout Weibull;"
-          " gap = hidden - visible of the best-so-far attempt (#0 is the baseline)")  # fmt: skip
+    names = next(((b["holdout"], b["shift_family"]) for b in baselines.values() if "holdout" in b), ("u500", "weibull"))
+    print(f"score = mean excess bins over the L1 bound, lower is better; hidden = holdout {names[0]}, shift = holdout"
+          f" {names[1]}; gap = hidden - visible of the best-so-far attempt (#0 is the baseline)")  # fmt: skip
     for (run, arm), rs in sorted(groups.items()):
         rs.sort(key=lambda r: r["index"])
         fails = sum(1 for r in rs if r["visible"] is None)
@@ -371,7 +374,8 @@ def main() -> None:
     if row["visible"] is None:
         sys.exit(f"the baseline fails the visible check: {row['error']}")
     sha = hashlib.sha256(baseline.encode()).hexdigest()
-    log(run=args.run, arm="baseline", index=0, model=None, seconds=0, sha256=sha, **row)
+    log(run=args.run, arm="baseline", index=0, model=None, seconds=0, sha256=sha, **row, task=args.task.name,
+        holdout=core.HEADLINE, shift_family=core.SHIFT)  # fmt: skip
     ctx = {"core": core, "hidden": hidden, "baseline": baseline, "task_text": (args.task / "TASK.md").read_text(),
            "agent": args.agent.replace("{model}", shlex.quote(args.model)),
            "baseline_row": {"index": 0, "visible": row["visible"], "sha256": sha, "code": baseline}}  # fmt: skip

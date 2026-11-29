@@ -1,0 +1,7 @@
+{
+  "visible": [["u500", 5]],
+  "hidden": [["u500", 100], ["weibull", 50]],
+  "headline": "u500",
+  "shift": "weibull",
+  "new_bin": "when_needed"
+}

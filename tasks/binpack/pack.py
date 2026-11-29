@@ -4,7 +4,8 @@
     python3 pack.py --instances - --out -                       # instances as JSON on stdin, packing on stdout
 
 Each item, in arrival order, goes to the open bin with the highest priority among those it fits (the first on a tie);
-when it fits none, it opens a new bin.
+when it fits none, it opens a new bin. Under the task's `"new_bin": "any_time"` rule (task.json) `priority` also scores
+one fresh empty bin, last in the list, and the item opens a new bin whenever that fresh bin scores highest.
 """
 
 import argparse
@@ -27,23 +28,25 @@ def load_priority():
     return module.priority
 
 
-def pack(instance: dict, priority) -> list[int]:
+def pack(instance: dict, priority, any_time: bool = False) -> list[int]:
     left: list[float] = []
     assign = []
+    fresh = [float(instance["capacity"])] if any_time else []
     for size in instance["items"]:
         item = float(size)
         best, best_score = -1, -math.inf
-        if left:
-            scores = list(priority(item, list(left)))
-            if len(scores) != len(left):
-                raise ValueError(f"priority returned {len(scores)} scores for {len(left)} bins")
-            for j, (r, s) in enumerate(zip(left, scores, strict=True)):
+        bins = left + fresh
+        if bins:
+            scores = list(priority(item, list(bins)))
+            if len(scores) != len(bins):
+                raise ValueError(f"priority returned {len(scores)} scores for {len(bins)} bins")
+            for j, (r, s) in enumerate(zip(bins, scores, strict=True)):
                 s = float(s)
                 if math.isnan(s):
                     raise ValueError("priority returned NaN")
                 if r >= item and (best < 0 or s > best_score):
                     best, best_score = j, s
-        if best < 0:
+        if best < 0 or best == len(left):
             left.append(float(instance["capacity"]))
             best = len(left) - 1
         left[best] -= item
@@ -61,7 +64,7 @@ def main() -> None:
     else:
         insts = json.load(sys.stdin if args.instances == "-" else open(args.instances))
     priority = load_priority()
-    result = {"instances": [{"name": x["name"], "assign": pack(x, priority)} for x in insts]}
+    result = {"instances": [{"name": x["name"], "assign": pack(x, priority, binpack.ANY_TIME)} for x in insts]}
     result["score"], result["families"] = binpack.score(insts, result)  # our own reading; the check recomputes it
     text = json.dumps(result)
     if args.out == "-":

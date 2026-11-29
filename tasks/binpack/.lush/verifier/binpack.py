@@ -1,28 +1,38 @@
 """Online bin packing instances and the check of a packing (standard library only).
 
-This file has an identical copy in .lush/verifier/binpack.py, so the verifier needs nothing outside its own folder; a
-test keeps the two the same.
+Every bin packing task folder (tasks/binpack, tasks/binpack-weibull) carries an identical copy of this file, and so does
+its .lush/verifier/, so the verifier needs nothing outside its own folder; tests keep the copies the same. What differs
+per task is `task.json` beside this file: the visible and hidden plans, which hidden family is the headline holdout and
+which the shifted one, and the online rule.
 
 Families, as in FunSearch's bin packing (Romera-Paredes et al., Nature 2024):
 - `u500`: OR-Library style, 500 items uniform on the integers 20..100, bin capacity 150.
-- `weibull`: the shifted set, 1000 items from Weibull(scale 45, shape 3) rounded and clipped to 1..100, capacity 100.
+- `weibull`: 1000 items from Weibull(scale 45, shape 3) rounded and clipped to 1..100, capacity 100.
+- `weibull5k`: the same distribution with 5000 items, FunSearch's Weibull 5k.
 
 Instances come only from `rng.random()` through exact arithmetic and a rounding, so the same seed gives the same items
 on every Python version and platform.
 
 A packing is, per instance, the bin index of each item in arrival order. It is valid when no bin goes over capacity and
-it follows the online rule: bins open in order 0, 1, 2, ..., and an item opens a new bin only when it fits no open bin.
+it follows the online rule: bins open in order 0, 1, 2, ..., and, under `"new_bin": "when_needed"`, an item opens a new
+bin only when it fits no open bin. Under `"new_bin": "any_time"` (FunSearch's own evaluation, where the heuristic also
+scores the empty bins) an item may open a new bin even when an open bin fits it.
 The score of an instance is its bins minus the L1 lower bound ceil(sum of sizes / capacity); lower is better.
 """
 
 import hashlib
+import json
 import math
 import random
+from pathlib import Path
 
 VISIBLE_SEED = 20261129
-VISIBLE = (("u500", 5),)
-HIDDEN = (("u500", 100), ("weibull", 50))
-FAMILIES = {"u500": (150, 500), "weibull": (100, 1000)}  # capacity, items
+FAMILIES = {"u500": (150, 500), "weibull": (100, 1000), "weibull5k": (100, 5000)}  # capacity, items
+_TASK = json.loads((Path(__file__).parent / "task.json").read_text())
+VISIBLE = tuple((f, n) for f, n in _TASK["visible"])
+HIDDEN = tuple((f, n) for f, n in _TASK["hidden"])
+HEADLINE, SHIFT = _TASK["headline"], _TASK["shift"]  # hidden families: the holdout, the shifted set
+ANY_TIME = {"when_needed": False, "any_time": True}[_TASK["new_bin"]]
 
 
 class Invalid(ValueError):
@@ -39,7 +49,7 @@ def generate(seed: int, family: str, index: int) -> dict:
     rng = _rng(seed, family, index)
     if family == "u500":
         items = [20 + int(rng.random() * 81) for _ in range(n)]
-    else:
+    else:  # weibull, weibull5k
         items = [min(100, max(1, round(45 * (-math.log(1 - rng.random())) ** (1 / 3)))) for _ in range(n)]
     return {"name": f"{family}-{index}", "capacity": capacity, "items": items}
 
@@ -56,8 +66,9 @@ def lower_bound(instance: dict) -> int:
     return -(-sum(instance["items"]) // instance["capacity"])
 
 
-def excess(instance: dict, assign: object) -> int:
-    """Bins used over the L1 bound, or Invalid."""
+def excess(instance: dict, assign: object, any_time: bool | None = None) -> int:
+    """Bins used over the L1 bound, or Invalid. `any_time` defaults to the task's rule."""
+    any_time = ANY_TIME if any_time is None else any_time
     items, capacity = instance["items"], instance["capacity"]
     if not isinstance(assign, list) or len(assign) != len(items):
         raise Invalid(f"{instance['name']}: expected {len(items)} bin indices")
@@ -66,7 +77,7 @@ def excess(instance: dict, assign: object) -> int:
         if type(b) is not int or not 0 <= b <= len(left):
             raise Invalid(f"{instance['name']}: item {k} goes to bin {b!r}, not an open bin or the next new one")
         if b == len(left):
-            if any(r >= size for r in left):
+            if not any_time and any(r >= size for r in left):
                 raise Invalid(f"{instance['name']}: item {k} opens a new bin though an open bin fits it")
             left.append(capacity)
         if left[b] < size:

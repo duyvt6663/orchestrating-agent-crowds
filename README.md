@@ -38,7 +38,15 @@ Agents write a priority function for online bin packing (`tasks/binpack/`, after
 best attempts so far with their visible scores, arm `blind` shows the task only, at equal budget. Every candidate runs
 in Docker with no network and a read-only root; it is scored on the visible check and on a hidden holdout made from a
 git-ignored seed (`tasks/binpack/hidden.seed`), which no agent ever sees. `--report` prints best-so-far per arm and the
-visible-hidden gap (C02).
+visible-hidden gap (C02); `--summary <logs>` compares the arms across repeats at equal calls and at equal tokens.
+
+On `tasks/binpack` best fit is close to the best reachable, so the arms barely differ. `tasks/binpack-weibull`
+(`--task tasks/binpack-weibull`) is FunSearch's Weibull 5k setting, where FunSearch's own heuristic cuts best fit's excess
+from about 4% to 0.7%: 5000 items from Weibull(45, 3), capacity 100, and FunSearch's online rule, under which the
+heuristic also scores one fresh bin and may open a new bin even when an open one fits. The visible check is 5 Weibull
+instances; the hidden holdout is 40 more, with 50 uniform `u500` instances as the shifted set. Both tasks share one
+code base: `binpack.py`, `pack.py` and the verifier are identical copies, and each folder's `task.json` names its plans
+and rule.
 
 ## E02: aggregating reviews without a verifier (`harness/review.py`)
 
