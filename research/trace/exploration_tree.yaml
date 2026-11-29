@@ -123,4 +123,21 @@ tree:
           shown. C02: no overfitting at 20 attempts (best attempts' hidden scores at or below their visible ones).
           Next: a task with more headroom, or more attempts per repeat.
         support_level: weak
+      - id: N12
+        type: experiment
+        title: "E02 round 3: the round-2 set with web access to the cited papers; DeepSeek in the Codex slots"
+        provenance: ai-executed
+        timestamp: "2026-11-29T16:00"
+        result: >
+          Codex hit its usage limit, so its two slots ran DeepSeek (owner's rule: review with DeepSeek when Codex is
+          out); the panel is Anthropic 4, DeepSeek 4. Planted errors caught of 17 (false alarms of 36 good
+          citations): majority 7 (2), Dawid-Skene 11 (5), DeepSeek 11, 11, 13, 12 (4-5 each), Haiku 4 and 6, Sonnet
+          3 and 2 (0-1). DeepSeek read the papers (about 100 s a review) and caught slightly more than in round 2;
+          Claude reviewers did not fetch at all (1 turn, about 6 s), even a Sonnet told that a verdict on an
+          unfetched paper does not count (4 of 17). Error correlation 0.61 within a provider, 0.28 across. Without
+          Codex, Dawid-Skene's edge over majority shrinks (11 vs 7): its round-2 gain came from finding Codex as the
+          reliable minority. Web access is not a treatment unless the harness supplies the full text itself.
+          Also found: the Claude reviewer and crowd commands exposed more tools than intended; both now use exact
+          --tools lists.
+        support_level: weak
 

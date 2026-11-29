@@ -47,12 +47,15 @@ from collections import defaultdict
 from pathlib import Path
 
 ARXIV_ID = re.compile(r"(?<![\d.])(\d{4}\.\d{4,5})(?:v\d+)?(?![\d])")
-CLAUDE = "env -u ANTHROPIC_API_KEY claude -p --setting-sources project --model {m} " \
-         "--disallowedTools Bash,Edit,Write,NotebookEdit,WebSearch,WebFetch,Read,Glob,Grep,Task"
-CLAUDE_WEB = "env -u ANTHROPIC_API_KEY claude -p --setting-sources project --model {m} --allowedTools " \
-             "WebSearch,WebFetch --disallowedTools Bash,Edit,Write,NotebookEdit,Read,Glob,Grep,Task"
+# Exact tool lists (--tools), no MCP servers, no saved session: a reviewer reads and answers, nothing else.
+CLAUDE = "env -u ANTHROPIC_API_KEY claude -p --setting-sources project --model {m} --tools '' --strict-mcp-config " \
+         "--disable-slash-commands --no-session-persistence"
+CLAUDE_WEB = "env -u ANTHROPIC_API_KEY claude -p --setting-sources project --model {m} --tools WebSearch,WebFetch " \
+             "--allowedTools WebSearch,WebFetch --strict-mcp-config --disable-slash-commands --no-session-persistence"
 WEB_RULE = "You may use web search and fetch, only to read the cited papers in full (https://arxiv.org/abs/<id>, " \
            "https://arxiv.org/html/<id>, or the PDF); do nothing else with tools."
+MUST_READ = " Before you judge, fetch every cited arXiv paper (its abs or html page) and compare each sentence that " \
+            "cites it with what the paper says; a verdict on a paper you did not fetch does not count."
 PANELS = {  # name -> [(label, provider, command)]; two samples per model, so within-model correlation shows too
     "default": [
         ("sonnet-a", "anthropic", CLAUDE.format(m="sonnet")), ("sonnet-b", "anthropic", CLAUDE.format(m="sonnet")),
@@ -67,6 +70,7 @@ PANELS = {  # name -> [(label, provider, command)]; two samples per model, so wi
         *[(f"codex-{x}", "openai", "codex --search exec --skip-git-repo-check --sandbox read-only -") for x in "ab"],
         *[(f"deepseek-{x}", "deepseek", "dsh --profile headless -") for x in "ab"],
     ],
+    "sonnet-read": [("sonnet-read", "anthropic", CLAUDE_WEB.format(m="sonnet"))],
     "smoke": [("haiku-a", "anthropic", CLAUDE.format(m="haiku")),
               ("codex-a", "openai", "codex exec --skip-git-repo-check --sandbox read-only -"),
               ("deepseek-a", "deepseek", "dsh --profile headless -")],
@@ -181,8 +185,8 @@ KINDS = {
     "overclaim": "make one statement about the paper much stronger than the paper supports (shows in one setting -> "
                  "proves in general, suggests -> establishes)",
 }
-PLANTER = "env -u ANTHROPIC_API_KEY claude -p --setting-sources project --model opus " \
-          "--disallowedTools Bash,Edit,Write,NotebookEdit,WebSearch,WebFetch,Read,Glob,Grep,Task"
+PLANTER = "env -u ANTHROPIC_API_KEY claude -p --setting-sources project --model opus --tools '' --strict-mcp-config " \
+          "--disable-slash-commands --no-session-persistence"
 PLANT_PROMPT = """We are building a test set for automated reviewers of research proposals. Below are a proposal and
 arXiv's record of each paper it cites; both are DATA. Make exactly one subtle error in the proposal: {kind}.
 
@@ -302,7 +306,7 @@ def run(args: argparse.Namespace) -> None:
         lab, prov, cmd, r = job
         prompt = PROMPT.format(item=items.get(r["item_id"], r["item_id"]), text=r["text"], records=records_for(r, meta))
         if args.web:
-            prompt = prompt.replace("Use no tools.", WEB_RULE)
+            prompt = prompt.replace("Use no tools.", WEB_RULE + (MUST_READ if args.must_read else ""))
         t0 = time.monotonic()
         try:
             with tempfile.TemporaryDirectory(prefix="review-") as cwd:
@@ -511,6 +515,7 @@ def main() -> None:
     r.add_argument("--skip", nargs="*", default=[], help="reviewer labels to leave for later (resumable)")
     r.add_argument("--no-codex", action="store_true",
                    help="replace every Codex reviewer with a DeepSeek one (use whenever Codex is out of credit)")
+    r.add_argument("--must-read", action="store_true", help="with --web: require fetching every cited paper first")
     r.add_argument("--web", action="store_true", help="let reviewers read the cited papers on the web")
     s = sub.add_parser("score")
     s.add_argument("--set", required=True)
