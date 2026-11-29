@@ -1,0 +1,40 @@
+{
+  "kind": "pipeline",
+  "title": "The most promising loop so far: shared notes in, a mixed-provider panel out",
+  "label": "Pipeline of the crowd loop from agents' attempts to accepted results.",
+  "caption": "Agents work from a shared record of attempts (E01, E03: seeing attempts is what lets them beat best fit; the index-and-retrieve form is being tested in E04). A verifier scores each attempt; proposals that make claims go to reviewers from several providers, whose votes are weighted by reliability learned without labels (E02: Dawid-Skene catches 10 of 17 planted errors where a majority catches 7).",
+  "stages": [
+    {
+      "label": "Agents attempt",
+      "note": "each a note"
+    },
+    {
+      "label": "Shared notes",
+      "note": "index, open"
+    },
+    {
+      "label": "Verifier",
+      "note": "holdout"
+    },
+    {
+      "label": "Mixed panel",
+      "note": "3 providers"
+    },
+    {
+      "label": "Weighted vote",
+      "note": "learned trust"
+    },
+    {
+      "label": "Accepted",
+      "note": "the record"
+    }
+  ],
+  "edges": [
+    "write",
+    "read",
+    "score",
+    "review",
+    "combine"
+  ],
+  "bracket": "the next agents read what was accepted and what failed"
+}

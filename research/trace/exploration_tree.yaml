@@ -44,7 +44,7 @@ tree:
           - "Reject C04's proposal for its two misattributed citations"
           - "Keep the refute items open for a second round of agents"
       - id: N06
-        type: observation
+        type: experiment
         title: "A member's accept does not catch misattributed citations"
         provenance: ai-executed
         timestamp: "2026-11-29T09:05"
@@ -70,7 +70,7 @@ tree:
           Two samples of one model gave identical accuracy: resampling a model adds no independent vote.
         support_level: weak
       - id: N08
-        type: observation
+        type: experiment
         title: "The panel corrected the hand labels"
         provenance: ai-executed
         timestamp: "2026-11-29T11:10"
@@ -198,7 +198,7 @@ tree:
           garbled FunSearch recall). C07: not shown; C01 again supported.
         support_level: weak
       - id: N17
-        type: observation
+        type: experiment
         title: "DeepSeek's harness gives it a shell and the web unless switched off"
         provenance: ai-executed
         timestamp: "2026-11-29T19:30"
@@ -240,7 +240,7 @@ tree:
           - "Keep pasting the top attempts' code and the recent dead ends into every prompt (E03)"
           - "A built-in file tool for agents (needs tools on; this is a text protocol any model can follow)"
       - id: N20
-        type: observation
+        type: experiment
         title: "gpt-6.2-sol writes programs tuned to the Weibull distribution that crash on the shifted family"
         provenance: ai-executed
         timestamp: "2026-11-29T21:30"

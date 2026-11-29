@@ -1,0 +1,32 @@
+{
+  "kind": "bars",
+  "title": "Showing dead ends cuts repeated failures",
+  "label": "Bars of repeated a failure by arm, from table T03.",
+  "caption": "Attempts, of 150 per arm, that repeat the score of an earlier attempt that did not help. Adding dead-end notes cuts repeats from 55 to 34 against the archive alone.",
+  "digits": 0,
+  "from": {
+    "table": "T03",
+    "category": "arm",
+    "value": "repeated a failure"
+  },
+  "axis": "repeats of a failed score (of 150)",
+  "bars": [
+    {
+      "name": "blind",
+      "value": 63
+    },
+    {
+      "name": "archive (top 4 attempts)",
+      "value": 55
+    },
+    {
+      "name": "archive + dead ends",
+      "value": 34
+    }
+  ],
+  "highlight": "archive + dead ends",
+  "measure": [
+    "archive (top 4 attempts)",
+    "archive + dead ends"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "kind": "bars",
+  "title": "Diverse reviewers, weighted by learned reliability, catch planted errors a majority vote misses",
+  "label": "Bars of caught by reviewer, from table T01.",
+  "caption": "Planted citation errors caught, of 17. The API model and DeepSeek catch most; Sonnet and Haiku pass most of them, so a plain majority catches 7 while Dawid-Skene, which learns whom to trust without labels, catches 10.",
+  "digits": 0,
+  "from": {
+    "table": "T01",
+    "category": "reviewer",
+    "value": "caught"
+  },
+  "axis": "planted errors caught (of 17)",
+  "bars": [
+    {
+      "name": "gpt-6.2-astra a",
+      "value": 17
+    },
+    {
+      "name": "gpt-6.2-astra b",
+      "value": 17
+    },
+    {
+      "name": "DeepSeek a",
+      "value": 11
+    },
+    {
+      "name": "DeepSeek b",
+      "value": 10
+    },
+    {
+      "name": "Dawid-Skene (8 reviewers)",
+      "value": 10
+    },
+    {
+      "name": "majority vote (8 reviewers)",
+      "value": 7
+    },
+    {
+      "name": "Haiku a",
+      "value": 6
+    },
+    {
+      "name": "Haiku b",
+      "value": 4
+    },
+    {
+      "name": "Sonnet a",
+      "value": 3
+    },
+    {
+      "name": "Sonnet b",
+      "value": 3
+    }
+  ],
+  "highlight": "Dawid-Skene (8 reviewers)",
+  "measure": [
+    "majority vote (8 reviewers)",
+    "Dawid-Skene (8 reviewers)"
+  ]
+}

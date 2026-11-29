@@ -1,0 +1,32 @@
+{
+  "kind": "bars",
+  "title": "Seeing other attempts is what lets agents beat best fit",
+  "label": "Bars of beat best fit by arm, from table T03.",
+  "caption": "Attempts, of 150 per arm, that beat best fit on the visible check. Blind agents almost never do; agents that see the top attempts do about half the time.",
+  "digits": 0,
+  "from": {
+    "table": "T03",
+    "category": "arm",
+    "value": "beat best fit"
+  },
+  "axis": "attempts beating best fit (of 150)",
+  "bars": [
+    {
+      "name": "blind",
+      "value": 5
+    },
+    {
+      "name": "archive (top 4 attempts)",
+      "value": 80
+    },
+    {
+      "name": "archive + dead ends",
+      "value": 96
+    }
+  ],
+  "highlight": "archive (top 4 attempts)",
+  "measure": [
+    "blind",
+    "archive (top 4 attempts)"
+  ]
+}

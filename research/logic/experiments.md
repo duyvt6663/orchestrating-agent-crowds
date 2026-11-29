@@ -17,6 +17,7 @@
 - **Procedure**: Compare the best single reviewer, majority vote, label-free reliability weighting and peer-prediction scoring; repeat with single-provider and mixed panels, then with 10-40% colluders.
 - **Expected outcome**: Weighted and peer-prediction aggregation beat majority vote; mixed panels decorrelate errors; weighting resists more colluders.
 - **Stop rule**: Pass if any aggregation beats majority vote with a 95% interval above 0.
+- **Tables**: evidence/tables/e02.md
 - **Status**: run
 
 ## E03: Dead ends in the archive, and credit that follows use
@@ -27,6 +28,7 @@
 - **Procedure**: Three arms, five repeats, 30 calls each: blind, archive (top 4 attempts), archive plus the 4 most recent failures as IDEA notes with scores. Credit: each attempt's outcome credit is its improvement of the best-so-far; each later attempt passes half its outcome credit, in equal shares, to the shown attempts it reports using or avoiding.
 - **Expected outcome**: The dead-ends arm beats the archive arm at equal tokens, and dead ends earn a real share of credit there.
 - **Stop rule**: Pass if the dead-ends arm wins at least 4 of 5 repeats against the archive arm at equal tokens.
+- **Tables**: evidence/tables/e03.md
 - **Status**: run
 ## E04: Notes with an index and retrieval, against pasted dead ends
 - **Setup**: tasks/binpack-weibull; gpt-6.2-sol through the OpenAI API key (harness/oai.py, no tools); holdout and shifted family scored separately.
