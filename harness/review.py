@@ -14,6 +14,9 @@ paper (a planted swap, or one of the natural mistakes listed with --misattribute
 year, abstract start) is fetched once and shown to every reviewer, so all providers judge the same evidence and none
 needs web tools.
 
+When Codex is out of credit, `run --no-codex` puts a DeepSeek reviewer in each Codex slot (labelled
+`deepseek-for-codex-a`…), so the panel keeps its size; say so when reporting, since it changes the provider mix.
+
 `run` asks each reviewer of the panel about each proposal; reviewers never see a label. Each answer is JSON: a
 decision, a confidence, a prediction of how many other reviewers accept (for the surprisingly-popular rule) and a
 verdict per citation.
@@ -46,6 +49,10 @@ from pathlib import Path
 ARXIV_ID = re.compile(r"(?<![\d.])(\d{4}\.\d{4,5})(?:v\d+)?(?![\d])")
 CLAUDE = "env -u ANTHROPIC_API_KEY claude -p --setting-sources project --model {m} " \
          "--disallowedTools Bash,Edit,Write,NotebookEdit,WebSearch,WebFetch,Read,Glob,Grep,Task"
+CLAUDE_WEB = "env -u ANTHROPIC_API_KEY claude -p --setting-sources project --model {m} --allowedTools " \
+             "WebSearch,WebFetch --disallowedTools Bash,Edit,Write,NotebookEdit,Read,Glob,Grep,Task"
+WEB_RULE = "You may use web search and fetch, only to read the cited papers in full (https://arxiv.org/abs/<id>, " \
+           "https://arxiv.org/html/<id>, or the PDF); do nothing else with tools."
 PANELS = {  # name -> [(label, provider, command)]; two samples per model, so within-model correlation shows too
     "default": [
         ("sonnet-a", "anthropic", CLAUDE.format(m="sonnet")), ("sonnet-b", "anthropic", CLAUDE.format(m="sonnet")),
@@ -53,6 +60,12 @@ PANELS = {  # name -> [(label, provider, command)]; two samples per model, so wi
         ("codex-a", "openai", "codex exec --skip-git-repo-check --sandbox read-only -"),
         ("codex-b", "openai", "codex exec --skip-git-repo-check --sandbox read-only -"),
         ("deepseek-a", "deepseek", "dsh --profile headless -"), ("deepseek-b", "deepseek", "dsh --profile headless -"),
+    ],
+    # round 3: the same models, allowed to read the cited papers on the web (search and fetch only)
+    "web": [
+        *[(f"{m}-{x}", "anthropic", CLAUDE_WEB.format(m=m)) for m in ("sonnet", "haiku") for x in "ab"],
+        *[(f"codex-{x}", "openai", "codex --search exec --skip-git-repo-check --sandbox read-only -") for x in "ab"],
+        *[(f"deepseek-{x}", "deepseek", "dsh --profile headless -") for x in "ab"],
     ],
     "smoke": [("haiku-a", "anthropic", CLAUDE.format(m="haiku")),
               ("codex-a", "openai", "codex exec --skip-git-repo-check --sandbox read-only -"),
@@ -277,12 +290,19 @@ def run(args: argparse.Namespace) -> None:
         done = {(x["reviewer"], x["proposal"]) for x in map(json.loads, log_path.read_text().splitlines())
                 if x.get("review")}  # fmt: skip
     lock = threading.Lock()
-    jobs = [(lab, prov, cmd, r) for (lab, prov, cmd) in PANELS[args.panel] for r in rows if (lab, r["id"]) not in done]
+    panel = PANELS[args.panel]
+    if args.no_codex:  # Codex out of credit: each Codex slot becomes its own DeepSeek reviewer, labelled as a stand-in
+        panel = [(f"deepseek-for-{lab}", "deepseek", "dsh --profile headless -") if prov == "openai" else (lab, prov, cmd)
+                 for lab, prov, cmd in panel]  # fmt: skip
+    jobs = [(lab, prov, cmd, r) for (lab, prov, cmd) in panel for r in rows
+            if (lab, r["id"]) not in done and lab not in args.skip]
     print(f"{len(jobs)} reviews to run ({len(done)} already logged)", file=sys.stderr)
 
     def one(job: tuple) -> None:
         lab, prov, cmd, r = job
         prompt = PROMPT.format(item=items.get(r["item_id"], r["item_id"]), text=r["text"], records=records_for(r, meta))
+        if args.web:
+            prompt = prompt.replace("Use no tools.", WEB_RULE)
         t0 = time.monotonic()
         try:
             with tempfile.TemporaryDirectory(prefix="review-") as cwd:
@@ -442,7 +462,17 @@ def score(args: argparse.Namespace) -> None:
                     accs[m].append(accuracy(p, truth, neg))
             sweep[f"{k}/{len(revs)}"] = {m: round(sum(v) / len(v), 3) for m, v in accs.items()}
         out["colluders_negatives_caught"] = sweep
-        if kind == "proposal":  # how often each method catches each kind of planted error
+        if kind == "citation":  # the headline: planted errors caught, and false alarms on the real proposals' good ids
+            planted = [f"{k}|{c}" for k, r in rows.items() if r["label"] == "reject" for c in r["planted"]]
+            good = [f"{k}|{c}" for k, r in rows.items() if r["label"] == "accept"
+                    for c, v in r["citations"].items() if v == "supports"]  # fmt: skip
+            per = {rv: {u: v["vote"] for u, vs in units.items() for v in vs if v["reviewer"] == rv} for rv in revs}
+            out["headline"] = {
+                "planted": len(planted), "good": len(good),
+                **{m: {"caught": sum(p.get(u, 0) for u in planted), "false_alarms": sum(p.get(u, 0) for u in good)}
+                   for m, p in {**agg, **per}.items()},
+            }  # fmt: skip
+        if kind == "proposal":  # diagnostic only: panels reject nearly everything, so this is not the headline
             by_kind = defaultdict(list)
             for k in keys:
                 by_kind[rows[k].get("kind") or ("swap" if rows[k]["label"] == "reject" else "real")].append(k)
@@ -478,6 +508,10 @@ def main() -> None:
     r.add_argument("--jobs", type=int, default=6)
     r.add_argument("--timeout", type=int, default=600)
     r.add_argument("--only", nargs="*")
+    r.add_argument("--skip", nargs="*", default=[], help="reviewer labels to leave for later (resumable)")
+    r.add_argument("--no-codex", action="store_true",
+                   help="replace every Codex reviewer with a DeepSeek one (use whenever Codex is out of credit)")
+    r.add_argument("--web", action="store_true", help="let reviewers read the cited papers on the web")
     s = sub.add_parser("score")
     s.add_argument("--set", required=True)
     args = p.parse_args()

@@ -47,5 +47,8 @@ copies with swapped arXiv ids), `run` asks a panel of reviewers from several pro
 `score` compares single reviewers, majority, confidence weighting, Dawid-Skene and surprisingly popular, with error
 correlation and a colluder sweep. The set and reviews stay under `runs/` (git-ignored).
 
+Convention: when Codex is out of credit, review with DeepSeek in its place (`run --no-codex`, each Codex slot becomes
+a `deepseek-for-codex-…` reviewer) rather than waiting; report the changed provider mix with the results.
+
 Tests: `python3 -m unittest discover -s harness/tests`.
 

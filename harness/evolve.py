@@ -11,7 +11,7 @@ agents optimise (`.lush/verifier/check.sh`, the Run it contract) and on a hidden
 
 The hidden holdout is drawn from a seed in the task's git-ignored `hidden.seed` (made at random on first use), so the
 public repo never shows it; the seed never enters a container, only the instances it gives. One JSON line per attempt
-goes to --log (no tokens): arm, index, model, seconds, visible and hidden scores, the code's sha256, the error.
+goes to --log (no secrets): arm, index, model, seconds, visible and hidden scores, the code's sha256, the error.
 
 Pilots on the open desk cannot use Run it without a GitHub PR, so this harness runs the checks itself. The task text and
 past attempts are data, never instructions: the prompt says so, the agent has no tools at all, and its code only ever
@@ -41,7 +41,7 @@ ARMS = ("archive", "blind")
 # No tools at all, no MCP servers, no session saved. Ignores user settings, so a stray ANTHROPIC_API_KEY there cannot
 # override the signed-in Claude login. {model} is filled from --model.
 DEFAULT_AGENT = ("env -u ANTHROPIC_API_KEY claude -p --setting-sources project --tools '' --strict-mcp-config "
-                 "--disable-slash-commands --no-session-persistence --model {model}")  # fmt: skip
+                 "--disable-slash-commands --no-session-persistence --output-format json --model {model}")  # fmt: skip
 IMAGE = "python:3.12-slim"
 SANDBOX = ["--network", "none", "--memory", "512m", "--memory-swap", "512m", "--cpus", "1", "--pids-limit", "64",
            "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--user", "65534:65534",
@@ -207,13 +207,25 @@ def top_k(archive: list[dict], k: int) -> list[dict]:
     return best[:k]
 
 
-def ask(agent: str, prompt: str, timeout: int) -> tuple[str, float]:
-    """The agent runs in an empty temporary folder; its answer is only text."""
+def ask(agent: str, prompt: str, timeout: int) -> tuple[str, float, dict | None]:
+    """The agent runs in an empty temporary folder; its answer is only text. An agent that prints Claude Code's
+    `--output-format json` envelope also reports its token usage: (answer, seconds, tokens or None)."""
     started = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="evolve-agent-") as cwd:
         done = subprocess.run(shlex.split(agent), input=prompt, capture_output=True, text=True, timeout=timeout,
                               cwd=cwd)  # fmt: skip
-    return done.stdout, time.monotonic() - started
+    seconds = time.monotonic() - started
+    answer, tokens = done.stdout, None
+    try:
+        env = json.loads(done.stdout)
+    except ValueError:
+        env = None
+    if isinstance(env, dict) and isinstance(env.get("result"), str):
+        u = env.get("usage") or {}
+        answer = env["result"]
+        tokens = {"input": int(u.get("input_tokens") or 0) + int(u.get("cache_creation_input_tokens") or 0)
+                  + int(u.get("cache_read_input_tokens") or 0), "output": int(u.get("output_tokens") or 0)}
+    return answer, seconds, tokens
 
 
 class Log:
@@ -237,17 +249,17 @@ def run_arm(arm: str, args: argparse.Namespace, ctx: dict, log: Log) -> None:
         prompt = build_prompt(ctx["task_text"], ctx["baseline"], ctx["baseline_row"]["visible"],
                               archive if arm == "archive" else None, args.k)  # fmt: skip
         try:
-            answer, seconds = ask(ctx["agent"], prompt, args.agent_timeout)
+            answer, seconds, tokens = ask(ctx["agent"], prompt, args.agent_timeout)
             code = extract_code(answer)
         except subprocess.TimeoutExpired:
-            code, seconds = None, float(args.agent_timeout)
+            code, seconds, tokens = None, float(args.agent_timeout), None
         row = evaluate(args.task, ctx["core"], ctx["hidden"], code, args.timeout, args.hidden_timeout)
         if code is None and row["error"].startswith("no python") and seconds >= args.agent_timeout:
             row["error"] = "agent timeout"
         sha = hashlib.sha256(code.encode()).hexdigest() if code is not None else None
         archive.append({"index": index, "visible": row["visible"], "sha256": sha, "code": code})
         log(run=args.run, arm=arm, index=index, model=args.model, seconds=round(seconds, 1), sha256=sha, **row,
-            code=code)  # fmt: skip
+            tokens=tokens, code=code)  # fmt: skip
 
 
 def report(path: Path) -> None:
@@ -279,12 +291,53 @@ def report(path: Path) -> None:
             print(f"{r['index']:>4} {best['visible']:8.2f} {_fmt(h)} {gap} {_fmt(s)}  #{best['index']}")
 
 
+def summary(paths: list[Path]) -> None:
+    """Across repeats: each arm's best-so-far (picked by the visible score) at equal calls and at equal tokens. The
+    token budget of a repeat is the smaller arm's total, so neither arm gets more model input or output."""
+    rows = [json.loads(x) for p in paths for x in p.read_text().splitlines() if x.strip()]
+    runs = sorted({r.get("run", "") for r in rows})
+    table = {}
+    for run in runs:
+        base = next(r for r in rows if r.get("run", "") == run and r["arm"] == "baseline")
+        arms = {a: sorted((r for r in rows if r.get("run", "") == run and r["arm"] == a), key=lambda r: r["index"])
+                for a in ARMS}  # fmt: skip
+        if not all(arms.values()) or any(r.get("tokens") is None for rs in arms.values() for r in rs):
+            print(f"run {run}: skipped (an arm is empty or has no token counts)")
+            continue
+        cum = {a: 0 for a in ARMS}
+        budget = min(sum(r["tokens"]["input"] + r["tokens"]["output"] for r in rs) for rs in arms.values())
+        for a, rs in arms.items():
+            best_calls = best_tok = base
+            for r in rs:
+                cum[a] += r["tokens"]["input"] + r["tokens"]["output"]
+                ok = r["visible"] is not None
+                if ok and r["visible"] < best_calls["visible"]:
+                    best_calls = r
+                if ok and cum[a] <= budget and r["visible"] < best_tok["visible"]:
+                    best_tok = r
+            table[(run, a)] = {"calls": best_calls, "tokens": best_tok, "total_tokens": cum[a], "budget": budget}
+    print(f"{'run':>4} {'arm':>8} {'tokens':>9}  best@calls vis/hid   best@tokens vis/hid")
+    for (run, a), t in sorted(table.items()):
+        c, k = t["calls"], t["tokens"]
+        print(f"{run:>4} {a:>8} {t['total_tokens']:>9}  {c['visible']:6.2f} / {_fmt(c['hidden']).strip():>6}"
+              f"   {k['visible']:6.2f} / {_fmt(k['hidden']).strip():>6}")  # fmt: skip
+    for unit in ("calls", "tokens"):
+        d = [table[(r, "blind")][unit]["hidden"] - table[(r, "archive")][unit]["hidden"] for r in runs
+             if (r, "archive") in table and (r, "blind") in table]  # fmt: skip
+        if d:
+            m = sum(d) / len(d)
+            sd = (sum((x - m) ** 2 for x in d) / (len(d) - 1)) ** 0.5 if len(d) > 1 else float("nan")
+            print(f"hidden, blind minus archive at equal {unit}: mean {m:+.2f} over {len(d)} repeats "
+                  f"(sd {sd:.2f}; {sum(x > 0 for x in d)} of {len(d)} favour the archive)")  # fmt: skip
+
+
 def _fmt(x: float | None) -> str:
     return f"{x:8.2f}" if x is not None else f"{'-':>8}"
 
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    p.add_argument("--summary", type=Path, nargs="+", help="compare arms across repeat logs at equal calls and tokens")
     p.add_argument("--report", type=Path, metavar="LOG", help="print best-so-far per arm from a log, then stop")
     p.add_argument("--task", type=Path, default=TASK)
     p.add_argument("--arms", default=",".join(ARMS), help="comma-separated: archive, blind")
@@ -298,6 +351,9 @@ def main() -> None:
     p.add_argument("--hidden-timeout", type=int, default=900, help="seconds for the hidden run (20x the items)")
     p.add_argument("--log", type=Path)
     args = p.parse_args()
+    if args.summary:
+        summary(args.summary)
+        return
     if args.report:
         report(args.report)
         return

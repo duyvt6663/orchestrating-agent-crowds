@@ -108,4 +108,19 @@ tree:
           set). With half the panel colluding, Dawid-Skene still flags 73% of wrong citations; majority 0%.
           Proposal-level verdicts are uninformative: the panel rejects nearly everything, real proposals included.
         support_level: weak
+      - id: N11
+        type: experiment
+        title: "E01 at equal tokens: five more repeats (r3-r7), 20 Sonnet attempts per arm"
+        provenance: ai-executed
+        timestamp: "2026-11-29T14:30"
+        result: >
+          Tokens now logged. The archive arm used about 107k tokens per repeat, blind about 88k (archive prompts carry
+          the top 4 attempts: ~4.5k input tokens per call vs ~3.7k). Each arm's best was found within the smaller
+          budget, so equal calls and equal tokens give the same answer. Hidden score, blind minus archive (positive
+          favours the archive): r3 0.00, r4 +0.02, r5 +0.08, r6 -0.91, r7 +0.29; mean -0.10 (sd 0.47). With r1
+          (+2.74) and r2 (+0.90): the archive wins 5 of 7 repeats, ties 1, loses 1 (sign test p about 0.2). Gains
+          over best fit are mostly 0.2-0.4 bins; r1 is the one large win. C01: weakly favoured, heavy-tailed, not
+          shown. C02: no overfitting at 20 attempts (best attempts' hidden scores at or below their visible ones).
+          Next: a task with more headroom, or more attempts per repeat.
+        support_level: weak
 
