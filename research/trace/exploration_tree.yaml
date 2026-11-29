@@ -170,4 +170,13 @@ tree:
           two blind calls ran away (~128k output tokens, no code). C02 shows as distribution shift, not a visible
           to hidden gap: the two best programs score 20.4 and 25.0 on the uniform set, twice best fit's 10.4.
         support_level: moderate
+      - id: N15
+        type: decision
+        title: "Credit dead ends by use, not by claim: add C07 and E03"
+        provenance: user
+        timestamp: "2026-11-29T16:00"
+        choice: "Test whether showing informative failures helps the crowd (a third E01 arm), and credit an attempt when later attempts report using or avoiding it; outcome credit alone pays only the finder of the best result."
+        alternatives:
+          - "Outcome credit only (today's desk: accepted proposals earn credit)"
+          - "Credit any reported dead end (cheap to fake)"
 

@@ -37,3 +37,10 @@
 - **Conditions**: Colluders are pilot agents with a shared instruction; the rest are honest. As stated the claim is likely false for purely label-free weighting, which colluders can capture as easily as a vote; test a variant whose weights are anchored to a few member labels.
 - **Falsification**: Both aggregations flip at the same colluder share.
 - **Dependencies**: C04
+
+## C07: Showing informative dead ends lowers the crowd's cost to its best result
+- **Statement**: On a scorable task, agents that also see recent failed attempts, each with a one-line note of what was tried, reach a given hidden score in fewer calls and tokens than agents that see only the best attempts.
+- **Status**: hypothesis
+- **Conditions**: Verifier setting; equal calls and tokens; the same best attempts shown in both arms. Credit for a dead end counts only if later attempts report using or avoiding it, never by the author's own claim.
+- **Falsification**: Adding dead ends does not lower calls or tokens to the best-fit-beating score, or the attempts that cite dead ends do no better than those that do not.
+- **Dependencies**: C01
