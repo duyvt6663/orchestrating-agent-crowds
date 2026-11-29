@@ -34,3 +34,21 @@ tree:
         timestamp: "2026-11-28T19:00"
         result: "6 of 6 submitted (33-59 s each, 4.8k-7.7k characters); none refuted its claim outright, all narrowed it. 40 arXiv citations: all 40 exist, 2 attached to the wrong statement (both in C04's proposal). Proposals wait for member review: the first labels for E02."
         support_level: moderate
+      - id: N05
+        type: decision
+        title: "Accept all six seed proposals and fold their narrowings into C01-C06"
+        provenance: user
+        timestamp: "2026-11-29T09:00"
+        choice: "All six accepted; each claim keeps its hypothesis status with the narrowed conditions, and its refute item leaves the desk (the next step is our own experiments E01 and E02)."
+        alternatives:
+          - "Reject C04's proposal for its two misattributed citations"
+          - "Keep the refute items open for a second round of agents"
+      - id: N06
+        type: observation
+        title: "A member's accept does not catch misattributed citations"
+        provenance: ai-executed
+        timestamp: "2026-11-29T09:05"
+        description: >
+          C04's proposal was accepted although two of its arXiv ids point to papers other than the ones described.
+          Accept/reject alone is too coarse a label for E02: add a per-citation check (exists, says what is claimed)
+          as a second label, so reviewers are scored on citation errors too.

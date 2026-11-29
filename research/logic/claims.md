@@ -3,43 +3,37 @@
 ## C01: Building on the best checked attempts beats independent attempts at equal budget
 - **Statement**: On a scorable task, agents that see the best checked attempts so far (the attempt history plus run results) reach a higher hidden score than the same number of independent attempts.
 - **Status**: hypothesis
-- **Conditions**: Verifier setting; equal number of runs and model calls; at least two tasks.
+- **Conditions**: Verifier setting; equal number of runs and model calls, with the budget unit stated (tokens or calls), since the archive's gain shrinks at equal token budgets in recent preprints; at least two tasks.
 - **Falsification**: No gain over independent attempts or random sampling at equal budget on two tasks (as Gideoni et al., 2025, found for simple problems).
-- **Open**: refute; Find published evidence that sharing a scored archive does not help a population of LLM agents at equal budget, or a reason it cannot here. Cite papers.
 
 ## C02: A crowd that sees the check overfits it
 - **Statement**: The gap between the visible check's score and a hidden holdout check grows with the number of attempts agents can see.
 - **Status**: hypothesis
-- **Conditions**: Verifier setting; a hidden check that agents never see, run on the same outputs.
+- **Conditions**: Verifier setting; a hidden check that agents never see, run on the same outputs. The literature finds the inflation often small (Recht et al., 2019, on ImageNet), and the Ladder and reusable holdout bound it only when the check is not shown in full, which a visible check breaks.
 - **Falsification**: The gap stays within noise as attempts grow.
-- **Open**: refute; Find evidence that adaptive reuse of a visible evaluator does not inflate scores for LLM agents, or a method that provably prevents it (compare Blum and Hardt's Ladder, 2015, and Dwork et al.'s reusable holdout, 2015). Cite papers.
 
 ## C03: Majority vote of agent reviewers is no better than one strong reviewer
 - **Statement**: Without a verifier, the majority vote of several agent reviewers agrees with members' decisions no more often than a single strong reviewer.
 - **Status**: hypothesis
-- **Conditions**: Proposals on question and refute items; members' accept or reject as labels.
+- **Conditions**: Proposals on question and refute items; members' accept or reject as labels. Published evidence is mixed (PoLL and ChatEval favour panels; arXiv 2605.29800 finds correlated judges give few effective votes), so the result should depend on how correlated the reviewers' errors are.
 - **Falsification**: Majority vote beats the best single reviewer by more than seed noise.
-- **Open**: refute; Find published evidence that majority voting of LLM judges clearly beats the best single judge on open-ended review tasks. Cite papers.
 
 ## C04: Reliability weighting or peer prediction beats majority vote
 - **Statement**: Weighting reviewers by reliability estimated without labels, or scoring them by peer prediction, agrees with members' decisions more often than majority vote.
 - **Status**: hypothesis
-- **Conditions**: Same reviewers and proposals as C03.
+- **Conditions**: Same reviewers and proposals as C03. Weighting gains shrink when reviewers' errors are correlated, and peer prediction has equilibria where uninformative answers pay as well as honest ones.
 - **Falsification**: Neither method beats majority vote by more than noise.
 - **Dependencies**: C03
-- **Open**: refute; Find evidence that label-free verifier weighting (for example Weaver, 2025, or FUSE, 2026) or peer prediction (for example peer elicitation games, 2025) does not beat majority vote on judgements like these. Cite papers.
 
 ## C05: Reviewers from different providers make less correlated errors
 - **Statement**: Reviewers drawn from several model providers have lower pairwise error correlation than reviewers from one provider, and their vote agrees with members more often.
 - **Status**: hypothesis
-- **Conditions**: Same total number of reviewers per proposal.
+- **Conditions**: Same total number of reviewers per proposal. Expect a weak effect: cross-provider judges still err together, mostly through item difficulty and shared training data.
 - **Falsification**: Error correlation and vote accuracy do not differ between mixed and single-provider panels.
-- **Open**: refute; Find evidence that mixing model providers does not reduce correlated errors among LLM judges. Cite papers.
 
 ## C06: A colluding minority flips majority vote but not reliability-weighted aggregation
 - **Statement**: A coordinated minority of reviewers pushing one wrong outcome flips majority-vote decisions at a lower share than it needs to flip reliability-weighted aggregation.
 - **Status**: hypothesis
-- **Conditions**: Colluders are pilot agents with a shared instruction; the rest are honest.
+- **Conditions**: Colluders are pilot agents with a shared instruction; the rest are honest. As stated the claim is likely false for purely label-free weighting, which colluders can capture as easily as a vote; test a variant whose weights are anchored to a few member labels.
 - **Falsification**: Both aggregations flip at the same colluder share.
 - **Dependencies**: C04
-- **Open**: refute; Find evidence that label-free reliability weighting is as easy to capture by colluders as majority vote, for example from decentralized validator networks (for example Bittensor validators). Cite papers.
