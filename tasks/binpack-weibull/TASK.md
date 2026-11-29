@@ -1,7 +1,7 @@
 # Online bin packing heuristic (Weibull)
 
 Items arrive one at a time and must be placed at once into a bin of fixed capacity, never moved later. Write the
-heuristic that picks the bin, as in FunSearch (Romera-Paredes et al., Nature 2024).
+heuristic that picks the bin.
 
 `priority.py` defines
 
@@ -17,7 +17,7 @@ bin, and that is allowed even when the item fits an open bin. Bins the item does
 their score.
 
 - Instances: 5000 items each, sizes drawn from a Weibull distribution with scale 45 and shape 3, rounded to integers
-  and clipped to 1..100; bin capacity 100 (FunSearch's Weibull 5k setting). Sizes reach the function as floats.
+  and clipped to 1..100; bin capacity 100. Sizes reach the function as floats.
 - Score: mean over the instances of (bins used - ceil(sum of sizes / capacity)), the excess over the L1 lower bound.
   Lower is better. Best fit, the baseline, scores 81.40 here (about 4% over the bound of about 2010 bins).
 - Python 3.12, standard library only (no numpy). The whole run must finish within 30 seconds on one CPU, so keep

@@ -1,9 +1,13 @@
 """python3 -m unittest discover -s harness/tests"""
 
+import contextlib
 import importlib.util
+import io
+import json
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -181,6 +185,137 @@ class Prompt(unittest.TestCase):
         self.assertLess(shown.index("score 10.200"), shown.index("score 9.000"))  # worst to best
         self.assertNotIn("boom", shown)  # failures are not shown
         self.assertIn("lower (fewer bins) than the best attempt so far (9.00)", shown)
+
+
+class Meta(unittest.TestCase):
+    def test_idea_used_avoided(self):
+        answer = ("```python\ndef priority(i, b):\n    # IDEA: not this one, it is in the code\n    return b\n```\n"
+                  "IDEA: Penalise gaps under 5 so the fresh bin is opened less often.\n"
+                  "**USED:** #3, #7\nAVOIDED: #2, #9, #3\n")  # fmt: skip
+        meta = evolve.parse_meta(answer, [0, 2, 3, 5])
+        self.assertEqual(meta["idea"], "Penalise gaps under 5 so the fresh bin is opened less often.")
+        self.assertEqual(meta["used"], [3])  # #7 was not shown
+        self.assertEqual(meta["avoided"], [2])  # #9 was not shown; #3 is already USED
+        self.assertEqual(sorted(meta["dropped"]), [7, 9])
+        self.assertEqual(meta["missing"], [])
+
+    def test_empty_and_missing_lines(self):
+        meta = evolve.parse_meta("```python\nx = 1\n```\nIDEA: try it\nUSED:\nAVOIDED: none", [1, 2])
+        self.assertEqual((meta["idea"], meta["used"], meta["avoided"], meta["dropped"]), ("try it", [], [], []))
+        meta = evolve.parse_meta("```python\nx = 1\n```", [])
+        self.assertEqual((meta["idea"], meta["missing"]), (None, ["IDEA", "USED", "AVOIDED"]))
+        # The blind arm shows nothing, so any id it names is dropped.
+        self.assertEqual(evolve.parse_meta("IDEA: x\nUSED: 4", [])["dropped"], [4])
+
+
+class DeadEnds(unittest.TestCase):
+    ARCHIVE = [
+        {"index": 0, "visible": 81.4, "sha256": "a", "code": BEST_FIT, "idea": evolve.BASELINE_IDEA, "improved": True},
+        {"index": 1, "visible": 80.0, "sha256": "b", "code": "def priority(i, b):\n    return [1] * len(b)\n",
+         "idea": "improver one", "improved": True},
+        {"index": 2, "visible": None, "sha256": "c", "code": "SECRET_CRASH_CODE", "idea": "crash idea",
+         "error": "exit 1: ZeroDivisionError: division by zero", "improved": False},
+        {"index": 3, "visible": 85.0, "sha256": "d", "code": "SECRET_WORSE_CODE", "idea": "worse idea",
+         "improved": False},
+        {"index": 4, "visible": None, "sha256": None, "code": None, "idea": None, "error": "no python block in the answer",
+         "improved": False},
+        {"index": 5, "visible": 79.0, "sha256": "e", "code": "def priority(i, b):\n    return [2] * len(b)\n",
+         "idea": "improver two", "improved": True},
+        {"index": 6, "visible": 90.0, "sha256": "f", "code": "SECRET_OLD_CODE", "idea": "too old to show",
+         "improved": False},
+    ]  # fmt: skip
+
+    def test_deadends_prompt(self):
+        archive = self.ARCHIVE + [{"index": 7, "visible": 82.0, "sha256": "g", "code": "SECRET_TOP_CODE",
+                                   "idea": "in the top three", "improved": False}]  # fmt: skip
+        # k=4 keeps #5, #1, #0 and #7 in the top; the dead ends are the 2 most recent others: #4 and #6.
+        prompt = evolve.build_prompt("TASK", BEST_FIT, 81.4, archive, 4, dead=2)
+        self.assertEqual(evolve.shown_ids(archive, 4, 2), [0, 1, 4, 5, 6, 7])
+        dead = prompt[prompt.index("=== DEAD ENDS"):prompt.index("=== END DEAD ENDS")]
+        self.assertIn("#4 (failed: no code block) IDEA: (no IDEA line)", dead)
+        self.assertIn("#6 (score 90.000) IDEA: too old to show", dead)
+        self.assertNotIn("SECRET_OLD_CODE", prompt)
+        self.assertNotIn("#3", dead)  # only the 2 most recent
+        self.assertIn("SECRET_TOP_CODE", prompt)  # a top attempt that never improved shows as a best attempt
+        self.assertIn("USED: #a, #b", prompt)
+
+    def test_failures_without_code(self):
+        prompt = evolve.build_prompt("TASK", BEST_FIT, 81.4, self.ARCHIVE, 3, dead=4)
+        self.assertEqual(evolve.shown_ids(self.ARCHIVE, 3, 4), [0, 1, 2, 3, 4, 5, 6])
+        self.assertIn("#2 (failed: crashed (ZeroDivisionError)) IDEA: crash idea", prompt)
+        self.assertIn("--- attempt #5 (score 79.000) ---\nIDEA: improver two", prompt)
+        for secret in ("SECRET_CRASH_CODE", "SECRET_WORSE_CODE", "SECRET_OLD_CODE", "division by zero"):
+            self.assertNotIn(secret, prompt)
+
+    def test_archive_and_blind_show_no_dead_ends(self):
+        archive = evolve.build_prompt("TASK", BEST_FIT, 81.4, self.ARCHIVE, 3)
+        self.assertNotIn("DEAD ENDS", archive)
+        self.assertEqual(evolve.shown_ids(self.ARCHIVE, 3), [0, 1, 5])
+        blind = evolve.build_prompt("TASK", BEST_FIT, 81.4, None, 3)
+        self.assertIn("IDEA: <one sentence", blind)
+        self.assertNotIn("USED", blind)
+
+
+class Credit(unittest.TestCase):
+    def test_hand_built_log(self):
+        base = {"run": "d1", "arm": "baseline", "index": 0, "visible": 80.0, "hidden": 82.0}
+        rows = [
+            # A dead end that cites nothing.
+            {"index": 1, "visible": 82.0, "hidden": 83.0, "shown": [0], "used": [], "avoided": [], "idea": "worse"},
+            # A failure: also a dead end, no outcome.
+            {"index": 2, "visible": None, "hidden": None, "shown": [0, 1], "used": [], "avoided": [], "idea": "crash"},
+            # Lowers the best by 10: keeps 5, passes 2.5 to #0 (USED) and 2.5 to the dead end #1 (AVOIDED).
+            {"index": 3, "visible": 70.0, "hidden": 71.0, "shown": [0, 1, 2], "used": [0], "avoided": [1],
+             "idea": "big win"},
+            # Lowers it by 4: keeps 2, passes 1 to #3 and 1 to the dead end #2; #7 was never shown and is ignored.
+            {"index": 4, "visible": 66.0, "hidden": 67.0, "shown": [0, 1, 2, 3], "used": [3, 7], "avoided": [2],
+             "idea": "small win"},
+        ]  # fmt: skip
+        c = evolve.credit_of(base, rows)
+        got = {i: round(a["credit"], 6) for i, a in c["attempts"].items()}
+        self.assertEqual(got, {0: 2.5, 1: 2.5, 2: 1.0, 3: 6.0, 4: 2.0})
+        self.assertEqual(c["outcome"], {1: 0.0, 2: 0.0, 3: 10.0, 4: 4.0})
+        self.assertEqual({i for i, a in c["attempts"].items() if a["dead"]}, {1, 2})
+        self.assertAlmostEqual(c["avoided"], 3.5)
+        self.assertAlmostEqual(sum(got.values()), 80.0 - 66.0)  # credit is conserved
+        self.assertEqual(c["group"], {1: "cites nothing", 2: "cites nothing", 3: "cites a dead end",
+                                      4: "cites a dead end"})  # fmt: skip
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp, "log.jsonl")
+            log.write_text("\n".join(json.dumps({"run": "d1", "arm": "deadends", **r}) for r in rows) + "\n"
+                           + json.dumps(base) + "\n")  # fmt: skip
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                evolve.credit([log])
+        text = out.getvalue()
+        self.assertIn("run d1 arm deadends: total 14.00, dead 25.0%, avoided 25.0%; 2 dead ends of 4", text)
+        self.assertIn("#3      6.00 (outcome 10.00)  big win", text)
+        self.assertIn("cites a dead end:   2 attempts, mean hidden 69.00 over 2 scored", text)
+        self.assertIn("cites nothing:   2 attempts, mean hidden 83.00 over 1 scored", text)
+
+
+class Summary(unittest.TestCase):
+    def test_three_arms(self):
+        def arm(name, scores, tok):
+            return [{"run": "d1", "arm": name, "index": i, "visible": v, "hidden": v + 1, "hidden_shift": 10.0,
+                     "tokens": {"input": tok, "output": 0}} for i, v in enumerate(scores, 1)]  # fmt: skip
+
+        base = {"run": "d1", "arm": "baseline", "index": 0, "visible": 80.0, "hidden": 81.0, "hidden_shift": 10.0}
+        rows = [base, *arm("blind", [85, 79], 100), *arm("archive", [70, 60], 300), *arm("deadends", [75, 50], 200)]
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp, "log.jsonl")
+            log.write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                evolve.summary([log])
+        text = out.getvalue()
+        # Equal calls: blind 80 hidden, archive 61, deadends 51.
+        self.assertIn("blind minus archive at equal calls: mean +19.00", text)
+        self.assertIn("archive minus deadends at equal calls: mean +10.00", text)
+        # Equal tokens, archive vs deadends: budget 400 (deadends' total), archive gets only its first call (71).
+        self.assertIn("archive minus deadends at equal tokens: mean +20.00", text)
+        # blind vs deadends: budget 200, deadends gets its first call (76) against blind's 80.
+        self.assertIn("blind minus deadends at equal tokens: mean +4.00", text)
 
 
 @unittest.skipUnless(docker_ready(), f"needs Docker with {evolve.IMAGE} pulled")

@@ -179,4 +179,22 @@ tree:
         alternatives:
           - "Outcome credit only (today's desk: accepted proposals earn credit)"
           - "Credit any reported dead end (cheap to fake)"
+      - id: N16
+        type: experiment
+        title: "E03: dead ends in the archive, five repeats, 30 Sonnet calls per arm on Weibull 5k"
+        provenance: ai-executed
+        timestamp: "2026-11-29T18:30"
+        result: >
+          Stop rule fails: the dead-ends arm beat the archive arm in 3 of 5 repeats at equal tokens (needed 4); mean
+          hidden gain +17.1 bins but sd 37.8 (d1 -5.3, d2 -22.8, d3 +67.1, d4 +46.0, d5 +0.5). Both arms that see
+          attempts beat blind: archive 4 of 5 and dead-ends 4 of 5 at equal tokens. Attempts beating best fit on the
+          visible check: dead-ends 96 of 150, archive 80, blind 5. Dead-end notes cost ~440 input tokens a call.
+          Credit (half of each attempt's improvement passed to the attempts it reports using or avoiding): dead ends
+          earned 36.7% of credit in the dead-ends arm and 34.0% in the archive arm; 32% and 26% came through AVOIDED.
+          Agents cite something in almost every answer, so citing is not yet a discriminating signal. Caveats: 11
+          visible-run timeouts came from 15 runs sharing one machine (one was a Sum-of-Squares program that would
+          likely have flipped d2, scored 10.0 when rerun alone; not counted); the task text no longer names
+          FunSearch, but agents still recall published methods (Sum-of-Squares by name, best in both d5 arms; one
+          garbled FunSearch recall). C07: not shown; C01 again supported.
+        support_level: weak
 

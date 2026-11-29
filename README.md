@@ -48,6 +48,13 @@ instances; the hidden holdout is 40 more, with 50 uniform `u500` instances as th
 code base: `binpack.py`, `pack.py` and the verifier are identical copies, and each folder's `task.json` names its plans
 and rule.
 
+E03 (`--arms blind,archive,deadends`) adds a third arm: the same best attempts plus the 4 most recent attempts that did
+not improve the best so far, failures included, as notes without code. Every answer ends with an `IDEA:` line, and an
+agent shown attempts names the ids it `USED` and `AVOIDED`. `--credit <logs>` pays each attempt for lowering the best
+so far and passes half of that to the shown attempts it cites, so a dead end earns credit only when others report using
+or avoiding it. For E03 the Weibull task text no longer names the published work it comes from. Each agent call is
+capped at 16000 output tokens and 300 seconds.
+
 ## E02: aggregating reviews without a verifier (`harness/review.py`)
 
 `build` turns the crowd's proposals into a review set (real ones, labelled with the member's decision, plus planted

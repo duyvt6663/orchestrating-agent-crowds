@@ -27,4 +27,4 @@
 - **Procedure**: Three arms, five repeats, 30 calls each: blind, archive (top 4 attempts), archive plus the 4 most recent failures as IDEA notes with scores. Credit: each attempt's outcome credit is its improvement of the best-so-far; each later attempt passes half its outcome credit, in equal shares, to the shown attempts it reports using or avoiding.
 - **Expected outcome**: The dead-ends arm beats the archive arm at equal tokens, and dead ends earn a real share of credit there.
 - **Stop rule**: Pass if the dead-ends arm wins at least 4 of 5 repeats against the archive arm at equal tokens.
-- **Status**: planned
+- **Status**: completed
