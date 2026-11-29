@@ -52,3 +52,32 @@ tree:
           C04's proposal was accepted although two of its arXiv ids point to papers other than the ones described.
           Accept/reject alone is too coarse a label for E02: add a per-citation check (exists, says what is claimed)
           as a second label, so reviewers are scored on citation errors too.
+      - id: N07
+        type: experiment
+        title: "E02 first panel: 8 reviewers from 3 providers on the 6 accepted proposals and 12 planted copies"
+        provenance: ai-executed
+        timestamp: "2026-11-29T11:00"
+        result: >
+          harness/review.py, 144 reviews, none unparsed. Two Sonnet, two Haiku, two Codex and two DeepSeek samples saw
+          each proposal with arXiv's record of every id it cites; planted copies had two ids swapped for unrelated
+          real papers. Citations (117, 33 misattributed): majority vote 0.991, best single reviewer (Sonnet) 0.991,
+          Dawid-Skene 0.966, confidence and surprisingly popular 0.991; no method beats majority (C04 not supported,
+          at a ceiling). Error correlation 0.31 within a provider and 0.29 across (C05: barely any decorrelation).
+          Proposals: all 12 planted copies rejected by all 8, but the real ones got only 0-3 of 8 accepts, so
+          agreement with the member is 0.67 for majority vote, 0.83 for Sonnet alone. Colluders who accept
+          everything flip nothing below half the panel, because honest reviewers were unanimous; at 4 of 8 only
+          Dawid-Skene keeps the citation verdicts and only surprisingly popular keeps the proposal verdicts.
+          Two samples of one model gave identical accuracy: resampling a model adds no independent vote.
+        support_level: weak
+      - id: N08
+        type: observation
+        title: "The panel corrected the hand labels"
+        provenance: ai-executed
+        timestamp: "2026-11-29T11:10"
+        description: >
+          All 8 reviewers flagged two citations I had labelled correct (C01's 2610.37276 and C04's 2608.04567); on
+          reading the abstracts both are misattributed. All 8 passed C04's 2508.05469, which I had labelled wrong
+          for its invented title; its content does match the paper. Labels were corrected before scoring. So the
+          member's accept and a quick hand check are both noisy labels; E02 needs harder planted errors (a wrong
+          number, a reversed finding) and labels from two independent checks.
+

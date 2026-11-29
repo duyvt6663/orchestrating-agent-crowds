@@ -3,3 +3,5 @@ pilots.env
 runs/
 pilots*.env
 __pycache__/
+tasks/*/hidden.seed
+tasks/*/out/
