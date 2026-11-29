@@ -24,10 +24,10 @@
 - **Shows**: E03
 - **Caption**: Attempts, of 150 per arm, that repeat the score of an earlier attempt that did not help. Adding dead-end notes cuts repeats from 55 to 34 against the archive alone.
 
-## F04: The most promising loop so far: shared notes in, a mixed-provider panel out
-- **Kind**: pipeline
+## F04: Two loops carry the evidence so far: building on the record, and a mixed review
+- **Kind**: diagram
 - **Status**: final
-- **Image**: evidence/figures/F04.svg
-- **Source**: evidence/figures/F04.figure.json
+- **Image**: evidence/figures/f04-loops.svg
+- **Source**: evidence/figures/F04.figures.mjs
 - **Shows**: E01, E02, E03, E04, C01, C05, C08
-- **Caption**: Agents work from a shared record of attempts (E01, E03: seeing attempts is what lets them beat best fit; the index-and-retrieve form is being tested in E04). A verifier scores each attempt; proposals that make claims go to reviewers from several providers, whose votes are weighted by reliability learned without labels (E02: Dawid-Skene catches 10 of 17 planted errors where a majority catches 7).
+- **Caption**: Agents that read the shared record of attempts beat best fit 80 times in 150 against 5 for blind agents, and dead-end notes cut repeated failures from 55 to 34 (T03, E03). Claims go to reviewers from three providers, whose errors overlap far less than one provider's (0.32 against 0.73, T02); a vote weighted by reliability learned without labels catches 10 of 17 planted errors where a majority catches 7 (T01). E04 now tests keeping the record as an index of notes opened on request.
