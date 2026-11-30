@@ -102,14 +102,18 @@ def replay() -> dict:
 
 
 def score() -> None:
-    truth = load("truth.json")  # {decision: broke|partly|held|overruled}
+    truth = load("truth.json")  # {decision: broke|partly|better-option|held|overruled}
     rep = replay()
-    broke = {d for d, v in truth.items() if v in ("broke", "partly")}
     opened = {d for d, r in rep.items() if r["reopened_at"]}
-    tp = broke & opened
-    print(f"decisions {len(truth)}; reason broke (owner) {len(broke)}; reopened (rule) {len(opened)}; both {len(tp)}")
-    print(f"recall {len(tp) / len(broke):.2f}" if broke else "recall n/a",
-          f"precision {len(tp) / len(opened):.2f}" if opened else "precision n/a")
+    # C09 scores broken reasons; a better option appearing (the reason still true) is reported beside it, since a
+    # reason-link rule cannot see a new option unless the decision named "no alternative exists" as a reason
+    for label, kinds in (("reason broke", ("broke", "partly")), ("broke or better option", ("broke", "partly",
+                                                                                              "better-option"))):
+        want = {d for d, v in truth.items() if v in kinds}
+        tp = want & opened
+        print(f"{label}: owner {len(want)} of {len(truth)}; reopened by the rule {len(opened)}; both {len(tp)}; "
+              + (f"recall {len(tp) / len(want):.2f}; " if want else "recall n/a; ")
+              + (f"precision {len(tp) / len(opened):.2f}" if opened else "precision n/a"))  # fmt: skip
     for d in sorted(truth):
         r = rep[d]
         by = ", ".join(f"{e['key']}={e['value']} ({e['source']})" for e in r["by"])
