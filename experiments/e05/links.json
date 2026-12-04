@@ -141,17 +141,5 @@
    }
   ],
   "unlinked": []
- },
- "d14": {
-  "links": [
-   {
-    "key": "task_below_model_ceiling",
-    "needs": false,
-    "why": "E04's task leaves too little room for gpt-6.2-sol to improve over more attempts."
-   }
-  ],
-  "unlinked": [
-   "Human attention is the scarce resource, so the next experiments should focus on human–AI collaboration."
-  ]
  }
 }

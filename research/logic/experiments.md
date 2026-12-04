@@ -40,7 +40,7 @@
 - **Stop rule**: Pass if, in at least 4 of 5 repeats, the retrieve arm has fewer tokens per attempt and fewer repeats, and its hidden score at equal tokens is no worse.
 - **Status**: run
 ## E05: Replay this project's decisions with checkable reasons
-- **Setup**: This project's record (decision steps N05, N15, N19, N22 and the operating decisions made in sessions: reviewer choice, default models, cost limits), November 2026; reasons written as links before looking at later steps.
+- **Setup**: This project's record (decision steps N02, N05, N15, N19 and the operating decisions made in sessions: reviewer choice, default models, cost limits, answer keys, scoring), November 2026; 13 decisions; reasons written as links by gpt-6.2-sol from the record before each decision only. Prioritization calls (what to do now vs later, e.g. N22) are out of scope: they rest on no reason that can turn false and need a resurface date or event instead.
 - **Metrics**: decisions whose reason broke, found by hand; of those, reopened by the rule (recall); reopenings judged real by the owner (precision); delay from the breaking step to the reopening
 - **Verifies**: C09
 - **Dependencies**: none

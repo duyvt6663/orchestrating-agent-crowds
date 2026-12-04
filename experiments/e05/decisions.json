@@ -89,12 +89,5 @@
   "title": "Run E04 on gpt-6.2-sol at the ~$8-13 estimate (Nov 29 21:30)",
   "decided": "Decided: 5 repeats x 2 arms x 30 attempts on gpt-6.2-sol. Reason: the estimate ($8, then $13 after the smoke run).",
   "facts": "A 2-attempt smoke run on gpt-6.2-sol used ~1-2k input and ~2-5k output tokens per attempt."
- },
- {
-  "id": "d14",
-  "time": "2026-11-30T09:00",
-  "title": "N22: stop E04 and turn to human-AI collaboration (Nov 30)",
-  "decided": "Decided: stop E04; next test decisions that reopen (C09) and autonomy limits (C10). Reasons: E04's task is near the model's ceiling, and people's attention is the scarce resource.",
-  "facts": ""
  }
 ]
