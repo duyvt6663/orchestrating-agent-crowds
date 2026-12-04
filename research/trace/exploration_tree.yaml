@@ -213,7 +213,7 @@ tree:
 
       - id: N18
         type: experiment
-        title: "E02 round 2 again, tool-free: DeepSeek without tools, gpt-6.2-astra through the API in the Codex seats"
+        title: "E02 round 2 again, tool-free: DeepSeek without tools, gpt-6.2-astra through the API in Codex's review-panel slots"
         provenance: ai-executed
         timestamp: "2026-11-29T21:00"
         result: >

@@ -155,7 +155,7 @@
  {
   "id": "N18",
   "type": "experiment",
-  "title": "E02 round 2 again, tool-free: DeepSeek without tools, gpt-6.2-astra through the API in the Codex seats",
+  "title": "E02 round 2 again, tool-free: DeepSeek without tools, gpt-6.2-astra through the API in Codex's review-panel slots",
   "timestamp": "2026-11-29T21:00",
   "result": "Same 23 proposals and 17 planted citation errors among 53 checked citations; Sonnet and Haiku reviews reused from round 2 (they had no tools then either). Caught / false alarms: gpt-6.2-astra 17/4 and 17/3 (Codex in round 2: 17/4 and 15/5); DeepSeek without tools 11/2 and 10/3 (with tools in round 2: 10/5 and 9/4); Haiku 6/3 and 4/3; Sonnet 3/0 and 3/0. Majority vote 7/1; Dawid-Skene 10/3 (13/5 before). Citation error correlation within a provider 0.73, across providers 0.32 (0.71 and 0.31 before). So DeepSeek's round-2 showing did not come from its tools, the N17 caveat does not change round 2, and the API model matches Codex. 47 gpt-6.2-astra calls cost $1.49 on the API key (about 2.9k input and 0.2k output tokens a review).\n",
   "description": null,

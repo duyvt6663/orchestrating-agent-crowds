@@ -61,7 +61,7 @@
 - **Decided at**: 2026-11-29T11:30+07:00
 - **Why**: Keep Codex in the panel
 - **Rests on**: constraint:codex_plan_has_credit=true
-- **Alternatives**: DeepSeek in the Codex seats
+- **Alternatives**: DeepSeek (on dsh) in Codex's review-panel slots
 - **Scope**: experiment:E02
 - **Status**: reversed
 - **Reviewed**: no
@@ -137,11 +137,11 @@
 - **Reviewed**: no
 - **Links**: N15, N16, C07
 
-## L11: Default every harness to DeepSeek, Codex seats included
-- **Decision**: Every harness defaults to DeepSeek with tools off, including the Codex seats
+## L11: Default experiment agents to DeepSeek on its own harness, dsh
+- **Decision**: Experiment agents default to DeepSeek run through its own CLI harness (dsh) with shell and file tools off, never inside the Codex or Claude harness; DeepSeek also takes the review-panel slots Codex held
 - **Decided by**: both
 - **Agent**: claude-code
-- **Quote**: the owner: can we switch those to deepseek; the agent extended it to the Codex seats and switched DeepSeek's tools off
+- **Quote**: the owner: can we switch those to deepseek; the agent also gave DeepSeek Codex's review-panel slots and switched dsh's tools off
 - **Decided at**: 2026-11-29T19:00+07:00
 - **Why**: Cheap; spares the Claude and ChatGPT plans; assumed fast enough
 - **Rests on**: constraint:deepseek_fast_enough=true; constraint:openai_model_available_without_plan=false
