@@ -55,6 +55,7 @@
 - **Status**: hypothesis
 - **Conditions**: One project's record; reasons linked when the decision is made (an LLM may suggest links, a person accepts them); "broke" judged by the decision's owner on seeing the reopening; free-text reasons with no link are out of scope.
 - **Falsification**: Fewer than half of the decisions whose reason broke are reopened, or fewer than 7 in 10 reopenings are judged real.
+- **Evidence so far**: E05 replay pilot (N23): recall 0.43, precision 0.60, below the bar; the misses were mostly in writing links, the false alarms from treating every reason as decisive. Not yet falsified: the stop rule counts the replay only as a pilot.
 - **Dependencies**: none
 ## C10: Per-branch autonomy limits let agents ask people less without overrunning budgets
 - **Statement**: Agents given explicit limits per branch (spend, call count, scope, which metric counts) and told to escalate only at those limits ask people fewer questions than agents that ask before costly steps, with no more overruns of the budget a person approved.

@@ -47,4 +47,5 @@
 - **Procedure**: For each decision, write its reasons as links (claim id and status, metric and threshold, or constraint). Replay the later steps in order; reopen a decision when a linked claim changes status, a linked metric crosses its threshold, or a linked constraint is recorded as changed. Separately, the owner lists the decisions whose reason broke. Then run it forward for two weeks on new decisions.
 - **Expected outcome**: The rule reopens the reviewer-choice decision at the OpenAI-key step and C07's E03 plan at N16, with few spurious reopenings.
 - **Stop rule**: Pass if recall is at least 0.5 and precision at least 0.7 over the replay and the two forward weeks; the replay alone (under 10 decisions) is a pilot, not a pass.
-- **Status**: planned
+- **Status**: run
+- **Result**: Pilot (replay only), below the bar: recall 0.43 (3 of 7 broken decisions reopened), precision 0.60 (3 of 5 reopenings real). Misses: 2 decisions got no links though fitting keys existed, 1 reason had no key, 1 decision rested on the hypothesis it created. Both false alarms broke a minor reason while the main reason held (N23). The two forward weeks have not run.

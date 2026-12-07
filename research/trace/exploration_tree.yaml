@@ -284,3 +284,21 @@ tree:
           - "More E04 repeats or a harder E01 task (agent-agent context cost)"
           - "A ranked decision queue first (needs fewer, better questions, which the limits provide)"
           - "Track records for people and agents first (small samples; Dawid-Skene already covers agent reviewers)"
+      - id: N23
+        type: experiment
+        title: "E05 replay: the reason-link rule reopens 3 of 7 broken decisions, with 2 false alarms (pilot, below the bar)"
+        provenance: ai-executed
+        timestamp: "2026-12-07T09:00"
+        result: >
+          13 decisions; reasons written as links by gpt-6.2-sol from the record before each decision only; the owner
+          judged each one (7 broke or partly broke, 6 held, none better-option or overruled). The rule reopened 5:
+          3 real (d04 hand labels at N08, d06 Sonnet on the plan when the owner raised weekly credit, d13 the E04
+          estimate at N21) and 2 the owner judged held (d08 web reading at N12, d11 DeepSeek default when DeepSeek
+          proved slow at N17). Recall 0.43, precision 0.60, against a bar of 0.5 and 0.7. The 4 misses: d02 and d07
+          got no links although fitting keys existed (member_accept_checks_citations, agent_programs_run_on_shifted_set),
+          so link writing, not the rule, missed them; d05 (wait for Codex's reset) rested on "worth waiting for", which
+          no key expressed; d12 (notes with an index) rested on the hypothesis it was made to test (C08, E04), which did
+          not exist when the links were written. Both false alarms broke a minor reason while the main one (cost) held.
+          The owner judged the reviewer-choice decision (d01) held, against E05's expected outcome. Post hoc, not a
+          result: with d02 and d07 linked, recall would be 5/7 and precision 5/7. Cost under $1 of API calls.
+        support_level: weak
