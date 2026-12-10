@@ -1,0 +1,92 @@
+[
+ {
+  "id": "f01",
+  "time": "2026-12-10T18:30",
+  "by": "both",
+  "title": "Route broken decisions by tier",
+  "decided": "When a decision's reason breaks, route it by tier: tier 1 (direction) reaches the owner at once, tier 2 (resources) goes to a digest page, tier 3 (mechanics) goes to the agents' log and reaches the owner only if a fix changes a result.",
+  "facts": "The owner tiered 13 past decisions: 1 direction, 5 resources, 7 mechanics; agents rated 4 of the mechanics ones as direction (N24).",
+  "tier": 1,
+  "tier_why": "This policy governs oversight across the project, and getting it wrong could leave a broken assumption about project direction unaddressed.",
+  "links": [
+   {
+    "key": "owner_assessed_tier_tracks_escalation_urgency",
+    "needs": true,
+    "role": "main",
+    "why": "Tiered routing relies on the owner’s consequence ratings to distinguish breaks that need immediate attention from those that can wait."
+   }
+  ],
+  "new_keys": {
+   "owner_assessed_tier_tracks_escalation_urgency": "Owner-assessed consequences reliably distinguish direction breaks needing immediate review, resource breaks that can wait for a digest, and mechanics breaks agents can handle unless a fix changes a result."
+  }
+ },
+ {
+  "id": "f02",
+  "time": "2026-12-10T18:31",
+  "by": "agent",
+  "title": "Link writer v2 and the main-reason rule",
+  "decided": "Reasons are written by judging every vocabulary key, with one main reason, minor reasons and bets (the experiment or claim a decision starts); the rule reopens when the main reason or a bet breaks, or when two minor reasons break.",
+  "facts": "On the 13 replayed decisions, in sample: recall 0.86, precision 0.67, computed tier equal to the owner's on 13 of 13.",
+  "tier": 3,
+  "tier_why": "This changes how E05 writes links and triggers reopenings, which can be revised and tested by rerunning the replay.",
+  "links": [
+   {
+    "key": "v2_improves_reopening_on_replay",
+    "needs": true,
+    "role": "main",
+    "why": "On the same 13 decisions, v2 raised recall from 0.43 to 0.86 and precision from 0.60 to 0.67, though precision remained below 0.70."
+   },
+   {
+    "key": "prior_link_writer_omitted_applicable_keys",
+    "needs": true,
+    "role": "minor",
+    "why": "Two missed reopenings had applicable keys that the prior writer omitted, motivating a check of every key."
+   },
+   {
+    "key": "single_minor_reason_breaks_caused_false_reopenings",
+    "needs": true,
+    "role": "minor",
+    "why": "Both pilot false alarms came from a minor reason breaking while the main reason held."
+   },
+   {
+    "key": "decisions_can_depend_on_bets_they_create",
+    "needs": true,
+    "role": "minor",
+    "why": "The earlier writer missed the index-and-notes decision because the hypothesis it was testing did not yet exist in the prior record."
+   }
+  ],
+  "new_keys": {
+   "v2_improves_reopening_on_replay": "On the same in-sample replay, v2 improves both recall and precision over the prior rule.",
+   "prior_link_writer_omitted_applicable_keys": "The prior writer left out available keys, causing missed reopenings.",
+   "single_minor_reason_breaks_caused_false_reopenings": "The pilot reopened decisions when a single minor reason broke even though the main reason held and the owner judged the decision still sound.",
+   "decisions_can_depend_on_bets_they_create": "A decision can rest on the success of a claim or experiment it starts, and linking only to the prior record can miss that reason."
+  }
+ },
+ {
+  "id": "f03",
+  "time": "2026-12-10T18:31",
+  "by": "both",
+  "title": "Run E05 forward for two weeks on this project's new decisions",
+  "decided": "From 2026-12-10 to 2026-12-24, record every new decision in this project with reopen.py record, every changed reason with reopen.py event, and judge the result at the end.",
+  "facts": "The replay had one tier-1 decision, too few to measure recall on what matters most.",
+  "tier": 3,
+  "tier_why": "This sets the procedure for one experiment's forward phase without changing the project's direction or resource limits.",
+  "links": [
+   {
+    "key": "e05_replay_insufficient_for_final_evaluation",
+    "needs": true,
+    "role": "main",
+    "why": "E05 requires forward evidence, and the replay had only one tier-1 decision, too few to assess recall for consequential decisions."
+   },
+   {
+    "key": "E05",
+    "needs": "pass",
+    "role": "bet",
+    "why": "The forward run tests whether E05 meets its recall and precision thresholds when judged with the replay."
+   }
+  ],
+  "new_keys": {
+   "e05_replay_insufficient_for_final_evaluation": "The replay alone is not enough to judge E05, and prospective observations on new decisions are still needed."
+  }
+ }
+]

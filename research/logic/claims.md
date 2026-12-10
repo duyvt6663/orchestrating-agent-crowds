@@ -63,3 +63,12 @@
 - **Conditions**: Limits set by a person before the run; an overrun is spend above the approved estimate without a stop; questions counted per unit of work done.
 - **Falsification**: Limited agents ask as often, or overrun approved budgets more often, than agents that ask before each costly step.
 - **Dependencies**: none
+
+## C11: A decision's importance can be computed from the decision itself
+- **Statement**: A model given three tier definitions (direction beyond one experiment, resources, mechanics inside one experiment) and a decision's text assigns the tier its owner would, so only direction decisions need to interrupt a person.
+- **Status**: hypothesis
+- **Conditions**: One project; tiers judged by the decision's owner by consequence if wrong; definitions fixed before the decisions they are scored on.
+- **Falsification**: The computed tier matches the owner's on fewer than 8 in 10 new decisions, or a decision the owner calls direction is computed as resources or mechanics.
+- **Evidence so far**: Before the tier definitions were sharpened, the agent's and gpt-6.2-sol's predictions matched 9 of 13 and over-escalated all 4 misses (N24); the sharpened definitions match 13 of 13 in sample only (N25).
+- **Dependencies**: C09
+

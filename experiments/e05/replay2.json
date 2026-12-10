@@ -1,0 +1,327 @@
+{
+ "d01": {
+  "reopened_at": null,
+  "by": [],
+  "computed_tier": 2,
+  "links": [
+   [
+    "codex_plan_has_credit",
+    false,
+    "main"
+   ]
+  ]
+ },
+ "d02": {
+  "reopened_at": "2026-11-29T09:05",
+  "by": [
+   {
+    "time": "2026-11-29T09:05",
+    "key": "member_accept_checks_citations",
+    "value": false,
+    "source": "N06"
+   }
+  ],
+  "computed_tier": 1,
+  "links": [
+   [
+    "member_accept_checks_citations",
+    true,
+    "main"
+   ]
+  ]
+ },
+ "d03": {
+  "reopened_at": null,
+  "by": [],
+  "computed_tier": 3,
+  "links": [
+   [
+    "C01",
+    "supported",
+    "minor"
+   ],
+   [
+    "C02",
+    "supported",
+    "minor"
+   ],
+   [
+    "C03",
+    "supported",
+    "minor"
+   ],
+   [
+    "C04",
+    "supported",
+    "main"
+   ],
+   [
+    "C05",
+    "supported",
+    "minor"
+   ],
+   [
+    "C06",
+    "supported",
+    "minor"
+   ]
+  ]
+ },
+ "d04": {
+  "reopened_at": "2026-11-29T11:10",
+  "by": [
+   {
+    "time": "2026-11-29T11:10",
+    "key": "hand_labels_correct",
+    "value": false,
+    "source": "N08"
+   }
+  ],
+  "computed_tier": 3,
+  "links": [
+   [
+    "hand_labels_correct",
+    true,
+    "main"
+   ]
+  ]
+ },
+ "d05": {
+  "reopened_at": null,
+  "by": [],
+  "computed_tier": 2,
+  "links": [
+   [
+    "codex_plan_has_credit",
+    false,
+    "main"
+   ],
+   [
+    "openai_model_available_without_plan",
+    false,
+    "minor"
+   ]
+  ]
+ },
+ "d06": {
+  "reopened_at": "2026-11-29T17:30",
+  "by": [
+   {
+    "time": "2026-11-29T17:30",
+    "key": "claude_plan_headroom_ok",
+    "value": false,
+    "source": "owner, mid-E03"
+   }
+  ],
+  "computed_tier": 2,
+  "links": [
+   [
+    "claude_plan_headroom_ok",
+    true,
+    "main"
+   ]
+  ]
+ },
+ "d07": {
+  "reopened_at": "2026-11-29T21:30",
+  "by": [
+   {
+    "time": "2026-11-29T21:30",
+    "key": "agent_programs_run_on_shifted_set",
+    "value": false,
+    "source": "N20"
+   }
+  ],
+  "computed_tier": 3,
+  "links": [
+   [
+    "agent_programs_run_on_shifted_set",
+    true,
+    "main"
+   ]
+  ]
+ },
+ "d08": {
+  "reopened_at": "2026-11-29T16:00",
+  "by": [
+   {
+    "time": "2026-11-29T16:00",
+    "key": "reviewers_read_when_told",
+    "value": false,
+    "source": "N12"
+   }
+  ],
+  "computed_tier": 3,
+  "links": [
+   [
+    "reviewers_read_when_told",
+    true,
+    "main"
+   ],
+   [
+    "arxiv_metadata_available",
+    true,
+    "minor"
+   ]
+  ]
+ },
+ "d09": {
+  "reopened_at": null,
+  "by": [],
+  "computed_tier": 3,
+  "links": [
+   [
+    "models_do_not_recall_published_solutions",
+    false,
+    "main"
+   ]
+  ]
+ },
+ "d10": {
+  "reopened_at": "2026-11-29T18:30",
+  "by": [
+   {
+    "time": "2026-11-29T18:30",
+    "key": "E03",
+    "value": "fail",
+    "source": "N16"
+   }
+  ],
+  "computed_tier": 3,
+  "links": [
+   [
+    "C01",
+    "supported",
+    "main"
+   ],
+   [
+    "task_below_model_ceiling",
+    true,
+    "minor"
+   ],
+   [
+    "models_do_not_recall_published_solutions",
+    true,
+    "minor"
+   ],
+   [
+    "C07",
+    "supported",
+    "bet"
+   ],
+   [
+    "E03",
+    "pass",
+    "bet"
+   ]
+  ]
+ },
+ "d11": {
+  "reopened_at": "2026-11-29T19:30",
+  "by": [
+   {
+    "time": "2026-11-29T19:30",
+    "key": "deepseek_tools_off",
+    "value": false,
+    "source": "N17 (found on; switched off the same hour)"
+   },
+   {
+    "time": "2026-11-29T19:30",
+    "key": "deepseek_fast_enough",
+    "value": false,
+    "source": "N17"
+   }
+  ],
+  "computed_tier": 2,
+  "links": [
+   [
+    "claude_plan_headroom_ok",
+    false,
+    "main"
+   ],
+   [
+    "codex_plan_has_credit",
+    false,
+    "minor"
+   ],
+   [
+    "openai_model_available_without_plan",
+    false,
+    "minor"
+   ],
+   [
+    "deepseek_tools_off",
+    true,
+    "minor"
+   ],
+   [
+    "deepseek_fast_enough",
+    true,
+    "minor"
+   ]
+  ]
+ },
+ "d12": {
+  "reopened_at": "2026-11-30T00:30",
+  "by": [
+   {
+    "time": "2026-11-30T00:30",
+    "key": "E04",
+    "value": "fail",
+    "source": "N21"
+   }
+  ],
+  "computed_tier": 3,
+  "links": [
+   [
+    "C01",
+    "supported",
+    "main"
+   ],
+   [
+    "E03",
+    "fail",
+    "minor"
+   ],
+   [
+    "C07",
+    "not_shown",
+    "minor"
+   ],
+   [
+    "E04",
+    "pass",
+    "bet"
+   ]
+  ]
+ },
+ "d13": {
+  "reopened_at": "2026-11-30T00:30",
+  "by": [
+   {
+    "time": "2026-11-30T00:30",
+    "key": "E04",
+    "value": "fail",
+    "source": "N21"
+   }
+  ],
+  "computed_tier": 2,
+  "links": [
+   [
+    "cost_estimates_within_50pct",
+    true,
+    "main"
+   ],
+   [
+    "openai_model_available_without_plan",
+    true,
+    "minor"
+   ],
+   [
+    "E04",
+    "pass",
+    "bet"
+   ]
+  ]
+ }
+}

@@ -318,3 +318,19 @@ tree:
           with 1 false alarm (d08). Routed by tier, nothing would have reached the owner at once, 3 reopenings would
           have gone to a digest (2 real), and 2 to the agents' log. One tier-1 decision is too few to measure recall.
         support_level: weak
+      - id: N25
+        type: decision
+        title: "E05 v2: judge every key, one main reason, bets, tiers; run forward two weeks routed by tier"
+        provenance: user
+        timestamp: "2026-12-10T12:00"
+        choice: >
+          Fix the link writer (every vocabulary key judged, one main reason, bets on the experiment or claim a
+          decision starts, new keys for reasons no key expresses) and reopen only on the main reason, a bet or two
+          minor reasons. Compute each decision's tier and route: direction to the owner at once, resources to a
+          digest, mechanics to the agents' log. In sample on the 13 replayed decisions: recall 0.86 (6 of 7),
+          precision 0.67, computed tier equal to the owner's on 13 of 13, tier 1 caught; the prompt and the tier text
+          were written after seeing the answers, so this is a check, not evidence. Forward from 2026-12-10 to
+          2026-12-24 on new decisions (C09, C10, C11).
+        alternatives:
+          - "Score v2 on the replay and stop (in sample, no evidence)"
+          - "Ask the owner about every broken decision regardless of tier (the pings the tiers exist to avoid)"

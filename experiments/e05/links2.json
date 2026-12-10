@@ -1,0 +1,278 @@
+{
+ "d01": {
+  "links": [
+   {
+    "key": "codex_plan_has_credit",
+    "needs": false,
+    "role": "main",
+    "why": "The owner chose DeepSeek because the ChatGPT plan's Codex credit was exhausted."
+   }
+  ],
+  "tier": 2,
+  "tier_why": "The decision changes which model handles reviews in response to a plan credit limit."
+ },
+ "d02": {
+  "links": [
+   {
+    "key": "member_accept_checks_citations",
+    "needs": true,
+    "role": "main",
+    "why": "Using members’ decisions as ground truth assumes that acceptance reflects a check of the proposal’s citations."
+   }
+  ],
+  "tier": 1,
+  "tier_why": "The decision defines what counts as ground truth across the initial studies, not just how one experiment is scored."
+ },
+ "d03": {
+  "links": [
+   {
+    "key": "C01",
+    "needs": "supported",
+    "role": "minor",
+    "why": "The batch acceptance relied on C01 being defensible as narrowed."
+   },
+   {
+    "key": "C02",
+    "needs": "supported",
+    "role": "minor",
+    "why": "The batch acceptance relied on C02 being defensible as narrowed."
+   },
+   {
+    "key": "C03",
+    "needs": "supported",
+    "role": "minor",
+    "why": "The batch acceptance relied on C03 being defensible as narrowed."
+   },
+   {
+    "key": "C04",
+    "needs": "supported",
+    "role": "main",
+    "why": "C04's narrowing had to stand despite the two known citation mismatches for all six proposals to be accepted."
+   },
+   {
+    "key": "C05",
+    "needs": "supported",
+    "role": "minor",
+    "why": "The batch acceptance relied on C05 being defensible as narrowed."
+   },
+   {
+    "key": "C06",
+    "needs": "supported",
+    "role": "minor",
+    "why": "The batch acceptance relied on C06 being defensible as narrowed."
+   }
+  ],
+  "tier": 3,
+  "tier_why": "Reopening the decision would mean re-reviewing the seed proposals and correcting their E02 labels, not changing the project's ground-truth policy."
+ },
+ "d04": {
+  "links": [
+   {
+    "key": "hand_labels_correct",
+    "needs": true,
+    "role": "main",
+    "why": "The hand labels can serve as E02's answer key only if they correctly identify the misattributed citations."
+   }
+  ],
+  "tier": 3,
+  "tier_why": "This choice sets the answer key for E02 alone and can be fixed by correcting the labels and rerunning the scoring."
+ },
+ "d05": {
+  "links": [
+   {
+    "key": "codex_plan_has_credit",
+    "needs": false,
+    "role": "main",
+    "why": "Codex hit the plan's usage limit, so its reviews could not continue on that plan until reset."
+   },
+   {
+    "key": "openai_model_available_without_plan",
+    "needs": false,
+    "role": "minor",
+    "why": "If the same model could run without using the plan, the panel could keep it without waiting."
+   }
+  ],
+  "tier": 2,
+  "tier_why": "The decision trades time for continued access to Codex without changing E02's design."
+ },
+ "d06": {
+  "links": [
+   {
+    "key": "claude_plan_headroom_ok",
+    "needs": true,
+    "role": "main",
+    "why": "The choice relied on the owner being willing to cover bulk Sonnet calls through the Claude subscription."
+   }
+  ],
+  "tier": 2,
+  "tier_why": "Reversing the decision would change the model or who pays for E01 and E03, not the project's research direction."
+ },
+ "d07": {
+  "links": [
+   {
+    "key": "agent_programs_run_on_shifted_set",
+    "needs": true,
+    "role": "main",
+    "why": "If programs routinely crash on the shifted set, separate runs would preserve useful holdout scores."
+   }
+  ],
+  "tier": 3,
+  "tier_why": "This is a scoring choice within E01 that can be changed by rerunning the two checks separately."
+ },
+ "d08": {
+  "links": [
+   {
+    "key": "reviewers_read_when_told",
+    "needs": true,
+    "role": "main",
+    "why": "The decision rests on the expectation that Claude reviewers will read each cited paper when given web tools and told to do so."
+   },
+   {
+    "key": "arxiv_metadata_available",
+    "needs": true,
+    "role": "minor",
+    "why": "Reviewers can follow the rule for every citation only if they can retrieve every cited paper."
+   }
+  ],
+  "tier": 3,
+  "tier_why": "This changes the reviewer tools and instructions for one round of E02 and can be corrected by rerunning that round."
+ },
+ "d09": {
+  "links": [
+   {
+    "key": "models_do_not_recall_published_solutions",
+    "needs": false,
+    "role": "main",
+    "why": "An agent recalled the published FunSearch heuristic, so the task text dropped the name as a cue."
+   }
+  ],
+  "tier": 3,
+  "tier_why": "This is a task-text change within E03 that can be revised and tested in a rerun."
+ },
+ "d10": {
+  "links": [
+   {
+    "key": "C01",
+    "needs": "supported",
+    "role": "main",
+    "why": "Archive gains on a task with headroom made it plausible that sharing dead ends could further reduce the tokens needed to reach the best result."
+   },
+   {
+    "key": "task_below_model_ceiling",
+    "needs": true,
+    "role": "minor",
+    "why": "E03 needs enough room for improvement to distinguish a faster search from both arms reaching the same ceiling early."
+   },
+   {
+    "key": "models_do_not_recall_published_solutions",
+    "needs": true,
+    "role": "minor",
+    "why": "Recalling a published solution can shorten the search independently of any benefit from seeing dead ends."
+   },
+   {
+    "key": "C07",
+    "needs": "supported",
+    "role": "bet",
+    "why": "The decision bets that sharing dead ends lowers the token cost of reaching the best result."
+   },
+   {
+    "key": "E03",
+    "needs": "pass",
+    "role": "bet",
+    "why": "The dead-end condition must win at least four of five repeats at equal token budgets."
+   }
+  ],
+  "tier": 3,
+  "tier_why": "The decision sets E03's outcome measure and pass rule, both of which can be revised in a rerun."
+ },
+ "d11": {
+  "links": [
+   {
+    "key": "claude_plan_headroom_ok",
+    "needs": false,
+    "role": "main",
+    "why": "The owner’s concern about weekly Claude credits was a primary reason to move bulk experiment calls to DeepSeek."
+   },
+   {
+    "key": "codex_plan_has_credit",
+    "needs": false,
+    "role": "minor",
+    "why": "Limited ChatGPT plan credits motivated replacing Codex in its review slots."
+   },
+   {
+    "key": "openai_model_available_without_plan",
+    "needs": false,
+    "role": "minor",
+    "why": "Running Codex without drawing down the ChatGPT plan would remove the stated reason to replace it in the review panel."
+   },
+   {
+    "key": "deepseek_tools_off",
+    "needs": true,
+    "role": "minor",
+    "why": "The chosen dsh setup requires DeepSeek to run without shell, file, or web tools."
+   },
+   {
+    "key": "deepseek_fast_enough",
+    "needs": true,
+    "role": "minor",
+    "why": "Making DeepSeek the default assumes its calls finish quickly enough for routine experiment runs."
+   }
+  ],
+  "tier": 2,
+  "tier_why": "Reversing this choice would change model usage, subscription draw, API spend, and runtime, not the project’s research direction."
+ },
+ "d12": {
+  "links": [
+   {
+    "key": "C01",
+    "needs": "supported",
+    "role": "main",
+    "why": "The archive's gains on the higher-headroom task make prior attempts worth keeping accessible without putting every full note in the prompt."
+   },
+   {
+    "key": "E03",
+    "needs": "fail",
+    "role": "minor",
+    "why": "Putting dead-end notes directly in the prompt cost about 440 extra input tokens per call and missed the prespecified stop rule."
+   },
+   {
+    "key": "C07",
+    "needs": "not_shown",
+    "role": "minor",
+    "why": "The benefit of showing dead ends was not established, so the decision treats avoiding repeated failures as something to test."
+   },
+   {
+    "key": "E04",
+    "needs": "pass",
+    "role": "bet",
+    "why": "The follow-up tests whether an index with full notes on request reduces token use and repeated failures."
+   }
+  ],
+  "tier": 3,
+  "tier_why": "This changes how the harness presents prior attempts and can be reversed in a rerun."
+ },
+ "d13": {
+  "links": [
+   {
+    "key": "cost_estimates_within_50pct",
+    "needs": true,
+    "role": "main",
+    "why": "The decision to fund all 300 attempts rested on the $8–13 estimate being close to actual spend."
+   },
+   {
+    "key": "openai_model_available_without_plan",
+    "needs": true,
+    "role": "minor",
+    "why": "The budget assumes gpt-6.2-sol can run through the API without using ChatGPT-plan credit."
+   },
+   {
+    "key": "E04",
+    "needs": "pass",
+    "role": "bet",
+    "why": "The decision commits resources to running E04."
+   }
+  ],
+  "tier": 2,
+  "tier_why": "The decision commits API spend and a specific model for 300 attempts in one experiment."
+ }
+}
