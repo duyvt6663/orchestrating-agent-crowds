@@ -302,3 +302,19 @@ tree:
           The owner judged the reviewer-choice decision (d01) held, against E05's expected outcome. Post hoc, not a
           result: with d02 and d07 linked, recall would be 5/7 and precision 5/7. Cost under $1 of API calls.
         support_level: weak
+      - id: N24
+        type: experiment
+        title: "E05 tiers: the owner puts 1 of 13 decisions in tier 1; agents rate 4 more as tier 1 that the owner calls mechanics"
+        provenance: ai-executed
+        timestamp: "2026-12-10T10:30"
+        result: >
+          The owner tiered the 13 replayed decisions by consequence if wrong: tier 1 (direction) d02 only, members'
+          decisions as ground truth for the first studies; tier 2 (resources) d01, d05, d06, d11, d13; tier 3 (mechanics)
+          the other 7, including E02's answer key (d04), C07's pass rule (d10), the six seed claims (d03) and the
+          index-and-notes experiment (d12). Two predictions recorded before the answers (the agent's, and gpt-6.2-sol's
+          from the definitions alone) were identical and matched 9 of 13; all 4 misses rated as tier 1 what the owner
+          rated tier 3, so agents over-escalate. By tier, the reason-link rule caught 0 of 1 broken tier-1 decision
+          (d02 had no links), 2 of 3 tier-2 (d06, d13; missed d05) with 1 false alarm (d11), and 1 of 3 tier-3 (d04)
+          with 1 false alarm (d08). Routed by tier, nothing would have reached the owner at once, 3 reopenings would
+          have gone to a digest (2 real), and 2 to the agents' log. One tier-1 decision is too few to measure recall.
+        support_level: weak
