@@ -19,7 +19,9 @@
   "prior_link_writer_omitted_applicable_keys": "The prior writer left out available keys, causing missed reopenings.",
   "single_minor_reason_breaks_caused_false_reopenings": "The pilot reopened decisions when a single minor reason broke even though the main reason held and the owner judged the decision still sound.",
   "decisions_can_depend_on_bets_they_create": "A decision can rest on the success of a claim or experiment it starts, and linking only to the prior record can miss that reason.",
-  "e05_replay_insufficient_for_final_evaluation": "The replay alone is not enough to judge E05, and prospective observations on new decisions are still needed."
+  "e05_replay_insufficient_for_final_evaluation": "The replay alone is not enough to judge E05, and prospective observations on new decisions are still needed.",
+  "decision_log_has_reason_evaluation_foundation": "Research Crafter's native decision log already evaluates claim and experiment reasons, and support for constraint and metric reasons is on its roadmap.",
+  "e05_v2_is_harness_only": "E05 v2 runs in the research harness and stores forward decisions in a project-local JSON file rather than in Research Crafter's native decision log."
  },
  "experiments": {
   "E01": "pass|fail|pending",

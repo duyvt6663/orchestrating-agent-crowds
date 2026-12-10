@@ -88,5 +88,63 @@
   "new_keys": {
    "e05_replay_insufficient_for_final_evaluation": "The replay alone is not enough to judge E05, and prospective observations on new decisions are still needed."
   }
+ },
+ {
+  "id": "f04",
+  "time": "2026-12-10T19:25",
+  "by": "both",
+  "title": "Build tiers and reopening natively in Research Crafter's decision log",
+  "decided": "Move E05's tiers, main/minor/bet reasons, constraint state and tier routing from the harness into Research Crafter's decision log, as a PR stack built by a sub-agent; a harder agent-agent task follows while it is in review.",
+  "facts": "The decision log already judges claim and experiment reasons; constraint and metric reasons were planned as slice 4. Forward decisions currently live in a JSON file in this project only.",
+  "tier": 1,
+  "tier_why": "The decision changes how Research Crafter records, reopens, and escalates decisions across projects, not just how E05 runs.",
+  "links": [
+   {
+    "key": "decision_log_has_reason_evaluation_foundation",
+    "needs": true,
+    "role": "main",
+    "why": "The native log already evaluates claim and experiment reasons, and constraint and metric support is planned, so v2 can extend the existing log."
+   },
+   {
+    "key": "e05_v2_is_harness_only",
+    "needs": true,
+    "role": "minor",
+    "why": "The forward decisions live in a project-local JSON file, so other Research Crafter projects cannot use the workflow through the native log."
+   },
+   {
+    "key": "v2_improves_reopening_on_replay",
+    "needs": true,
+    "role": "minor",
+    "why": "The in-sample gains in recall and precision justify building the v2 workflow, but do not establish that it works on new decisions."
+   },
+   {
+    "key": "single_minor_reason_breaks_caused_false_reopenings",
+    "needs": true,
+    "role": "minor",
+    "why": "The replay's false alarms justify distinguishing main reasons from minor ones in the native rule."
+   },
+   {
+    "key": "decisions_can_depend_on_bets_they_create",
+    "needs": true,
+    "role": "minor",
+    "why": "The native log needs bet links to catch failures of claims or experiments that a decision starts."
+   },
+   {
+    "key": "owner_assessed_tier_tracks_escalation_urgency",
+    "needs": true,
+    "role": "minor",
+    "why": "Routing by tier is useful only if the tiers distinguish what needs immediate owner attention from what can wait or stay with agents."
+   },
+   {
+    "key": "task_below_model_ceiling",
+    "needs": false,
+    "role": "minor",
+    "why": "The current bin-packing task leaves little room for improvement, motivating a harder follow-up while the PR stack is in review."
+   }
+  ],
+  "new_keys": {
+   "decision_log_has_reason_evaluation_foundation": "Research Crafter's native decision log already evaluates claim and experiment reasons, and support for constraint and metric reasons is on its roadmap.",
+   "e05_v2_is_harness_only": "E05 v2 runs in the research harness and stores forward decisions in a project-local JSON file rather than in Research Crafter's native decision log."
+  }
  }
 ]
