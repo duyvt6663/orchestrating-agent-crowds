@@ -1,0 +1,5 @@
+# DeepSeek Pro instead of Flash: E06's "strong attempt". Applied after dsh-no-tools.patch.yml.
+- id: agent-default-model
+  config:
+    provider: deepseek-official
+    model: deepseek-v4-pro
